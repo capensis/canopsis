@@ -25,9 +25,11 @@
     "postinstall": "node ./tools/apply-patches.js"
   },
   "dependencies": {
+    "@hackylabs/deep-redact": "^4.1.0",
     "@vee-validate/i18n": "^4.15.1",
     "@vee-validate/rules": "^4.15.1",
     "axios": "^1.18.0",
+    "buffer": "^6.0.3",
     "chart.js": "^4.5.1",
     "chartjs-adapter-moment": "^1.0.1",
     "chartjs-plugin-annotation": "^3.1.0",
@@ -40,6 +42,7 @@
     "dompurify": "^3.4.11",
     "flat": "^6.0.1",
     "handlebars": "^4.7.9",
+    "http-parser-js": "^0.5.10",
     "jodit": "^4.12.27",
     "jspdf": "^4.2.1",
     "leaflet": "^1.9.4",

@@ -88,13 +88,15 @@ const getAwxRefreshTokenFields = (form) => {
   const fields = {
     client_id: form.client_id ?? '',
   };
+  const refreshToken = form.auth_refresh_token?.trim();
+  const clientSecret = form.client_secret?.trim();
 
-  if (form.auth_refresh_token) {
-    fields.auth_refresh_token = form.auth_refresh_token;
+  if (refreshToken) {
+    fields.auth_refresh_token = refreshToken;
   }
 
-  if (form.client_secret) {
-    fields.client_secret = form.client_secret;
+  if (clientSecret) {
+    fields.client_secret = clientSecret;
   }
 
   return fields;
@@ -108,6 +110,7 @@ const getAwxRefreshTokenFields = (form) => {
  * @return {RemediationConfiguration}
  */
 export const formToRemediationConfiguration = (form) => {
+  const authToken = form.auth_token?.trim();
   const remediationConfiguration = {
     ...pick(form, ['name', 'host', 'skip_verify']),
     type: form.type?.name ?? form.type,
@@ -117,8 +120,8 @@ export const formToRemediationConfiguration = (form) => {
     remediationConfiguration.auth_username = form.auth_username;
   }
 
-  if (form.auth_token) {
-    remediationConfiguration.auth_token = form.auth_token;
+  if (authToken) {
+    remediationConfiguration.auth_token = authToken;
   }
 
   if (!isAwxConfigurationType(remediationConfiguration.type)) {
