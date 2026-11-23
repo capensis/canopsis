@@ -68,6 +68,10 @@ export default {
       type: Object,
       default: () => ({}),
     },
+    withTemplate: {
+      type: Boolean,
+      default: true,
+    },
   },
 
   emits: ['update:modelValue'],
@@ -81,12 +85,17 @@ export default {
         depth: props.depth,
       };
 
+      if (['action-note-form', 'action-snooze-form', 'action-pause-form'].includes(componentName.value)) {
+        bind.withTemplate = props.withTemplate;
+      }
+
       if (props.type === ACTION_TYPES.webhook) {
         bind.hasPrevious = props.hasPreviousWebhook;
       }
 
       if (props.type === ACTION_TYPES.changeState) {
         bind.variables = props.templateVars?.output;
+        bind.withTemplate = props.withTemplate;
       } else {
         bind.templateVars = props.templateVars;
       }

@@ -15,6 +15,7 @@
 
     <c-form-block-row :label="t('common.note')" :depth="depth" indented>
       <c-payload-textarea-field
+        v-if="withTemplate"
         :value="selectedValue.output"
         :label="label || t('common.note')"
         :name="outputFieldName"
@@ -22,6 +23,15 @@
         required
         autofocus
         @update:value="updateField('output', $event)"
+      />
+      <c-description-field
+        v-else
+        :model-value="selectedValue.output"
+        :label="label || t('common.note')"
+        :name="outputFieldName"
+        required
+        autofocus
+        @update:model-value="updateField('output', $event)"
       />
     </c-form-block-row>
   </div>
@@ -62,6 +72,10 @@ export default {
     variables: {
       type: Array,
       default: () => [],
+    },
+    withTemplate: {
+      type: Boolean,
+      default: true,
     },
     depth: {
       type: Number,
