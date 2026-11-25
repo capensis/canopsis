@@ -38,6 +38,7 @@
     "cytoscape-dagre": "^4.0.0",
     "cytoscape-node-html-label": "^1.2.2",
     "dompurify": "^3.4.11",
+    "fast-json-stable-stringify": "^2.1.0",
     "flat": "^6.0.1",
     "handlebars": "^4.7.9",
     "jodit": "^4.12.27",
