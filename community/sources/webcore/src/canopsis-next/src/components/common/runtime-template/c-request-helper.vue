@@ -9,6 +9,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import { RESPONSE_STATUSES } from '@/constants';
 
+import { useHandlebarsRequestStore } from '@/stores/modules/handlebars-request';
+
 import { sanitizeVueTemplate } from '@/helpers/html';
 
 import { useI18n } from '@/hooks/i18n';
@@ -24,13 +26,17 @@ export default {
   },
   setup(props) {
     let cancelTokenSource = null;
+    let unmounted = false;
 
     const { t } = useI18n();
+    const requestStore = useHandlebarsRequestStore();
     const template = ref('');
     const helperData = computed(() => window._handlebarsRequestHelper?.[props.helperId]);
 
-    const { pending, handler: sendRequest } = usePendingHandler(async () => {
-      if (!helperData.value) {
+    const { pending, handler: sendRequest } = usePendingHandler(async (force = false) => {
+      let requestCancelTokenSource = null;
+
+      if (unmounted || !helperData.value) {
         return;
       }
 
@@ -39,12 +45,8 @@ export default {
        */
       if (cancelTokenSource) {
         cancelTokenSource.cancel('Request cancelled due to new request');
+        cancelTokenSource = null;
       }
-
-      /**
-       * Create new cancel token
-       */
-      cancelTokenSource = axios.CancelToken.source();
 
       try {
         const {
@@ -64,8 +66,14 @@ export default {
         const axiosOptions = {
           method,
           url: unescape(url),
-          cancelToken: cancelTokenSource.token,
         };
+
+        // Shared GETs must survive component remounts and other consumers' cancellation.
+        if (method.toLowerCase() !== 'get') {
+          requestCancelTokenSource = axios.CancelToken.source();
+          cancelTokenSource = requestCancelTokenSource;
+          axiosOptions.cancelToken = requestCancelTokenSource.token;
+        }
 
         if (headers) {
           axiosOptions.headers = JSON.parse(headers);
@@ -79,12 +87,20 @@ export default {
           axiosOptions.data = JSON.parse(data);
         }
 
-        const { data: responseData } = await axios(axiosOptions);
+        const responseData = await requestStore.fetchResponse(axiosOptions, { force });
+
+        if (unmounted) {
+          return;
+        }
 
         const value = path ? get(responseData, path) : responseData;
         const context = variable ? { [variable]: value } : value;
 
         const html = await fn(context);
+
+        if (unmounted) {
+          return;
+        }
 
         /**
          * We need to use `all-inherit` class here because we may have multiple root elements in the response html
@@ -94,7 +110,7 @@ export default {
         /**
          * Ignore cancelled requests
          */
-        if (axios.isCancel(err)) {
+        if (unmounted || axios.isCancel(err)) {
           return;
         }
 
@@ -113,15 +129,19 @@ export default {
             template.value = `<div class="all-inherit">${t('handlebars.requestHelper.errors.other')}</div>`;
         }
       } finally {
-        cancelTokenSource = null;
+        if (cancelTokenSource === requestCancelTokenSource) {
+          cancelTokenSource = null;
+        }
       }
     });
 
-    usePeriodicRefreshChild({ handler: sendRequest });
+    usePeriodicRefreshChild({ handler: () => sendRequest(true) });
 
-    onMounted(sendRequest);
+    onMounted(() => sendRequest());
 
     onBeforeUnmount(() => {
+      unmounted = true;
+
       /**
        * Cancel ongoing request if exists
        */
