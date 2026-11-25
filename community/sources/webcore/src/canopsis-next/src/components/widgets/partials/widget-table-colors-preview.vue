@@ -1,6 +1,6 @@
 <template>
   <div class="widget-table-colors-preview">
-    <span class="text-subtitle-2 d-block mb-2">{{ t('theme.preview.title') }}</span>
+    <h3 class="text-subtitle-2 font-weight-bold my-6">{{ t('theme.preview.title') }}</h3>
     <v-card :style="widgetBorderStyle" class="widget-table-colors-preview__table">
       <div
         :style="widgetTitleRowStyle"

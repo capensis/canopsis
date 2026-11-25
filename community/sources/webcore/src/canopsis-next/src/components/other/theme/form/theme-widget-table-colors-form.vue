@@ -1,67 +1,64 @@
 <template>
-  <v-row class="theme-form__colors" no-gutters>
+  <v-row class="theme-widget-table-colors-form theme-form__colors" no-gutters>
     <v-col cols="12">
-      <span class="text-subtitle-2">{{ t('theme.table.title') }}</span>
+      <h3 class="text-subtitle-2 font-weight-bold my-6">{{ t('theme.table.title') }}</h3>
 
-    <theme-color-picker-field
-      v-model="tableBackgroundField"
-      :label="t('theme.table.background')"
-      :color-label="t('common.text')"
-    />
-    <theme-color-picker-field
-      v-model="tableRowColorField"
-      :label="t('theme.table.rowColor')"
-      :color-label="t('common.text')"
-    />
-    <theme-enabled-color-picker-field
-      v-model="tableShiftRowField"
-      :enable-label="t('theme.table.shiftRowEnable')"
-      :enable-help-text="t('theme.table.shiftRowEnableHelpText')"
-      :color-label="t('common.text')"
-    >
-    </theme-enabled-color-picker-field>
-    <theme-enabled-color-picker-field
-      v-model="tableHoverRowField"
-      :enable-label="t('theme.table.hoverRowEnable')"
-      :color-label="t('common.text')"
-    >
-    </theme-enabled-color-picker-field>
+      <theme-color-picker-field
+        v-model="tableBackgroundField"
+        :label="t('theme.table.background')"
+        :color-label="t('common.text')"
+      />
+      <theme-color-picker-field
+        v-model="tableRowColorField"
+        :label="t('theme.table.rowColor')"
+        :color-label="t('common.text')"
+      />
+      <theme-enabled-color-picker-field
+        v-model="tableShiftRowField"
+        :enable-label="t('theme.table.shiftRowEnable')"
+        :enable-help-text="t('theme.table.shiftRowEnableHelpText')"
+        :color-label="t('common.text')"
+      />
+      <theme-enabled-color-picker-field
+        v-model="tableHoverRowField"
+        :enable-label="t('theme.table.hoverRowEnable')"
+        :color-label="t('common.text')"
+      />
 
-    <span class="text-subtitle-2 mt-3">{{ t('theme.widget.title') }}</span>
+      <h3 class="text-subtitle-2 font-weight-bold my-6">{{ t('theme.widget.title') }}</h3>
 
-    <theme-color-picker-field
-      v-model="widgetTitleBackgroundField"
-      :label="t('theme.widget.titleBackground')"
-      :color-label="t('common.text')"
-    />
-    <theme-color-picker-field
-      v-model="widgetContentBackgroundField"
-      :label="t('theme.widget.contentBackground')"
-      :color-label="t('common.text')"
-    />
-    <theme-enabled-color-picker-field
-      v-model="widgetBorderField"
-      :enable-label="t('theme.widget.border')"
-    >
-      <template #append>
-        <c-number-field
-          v-if="widgetBorderField.enabled"
-          v-model:value="widgetBorderField.radius"
-          :label="t('theme.widget.borderRadius')"
-          :min="0"
-          name="colors.widget.border.radius"
-          class="theme-widget-table-colors-form__border-radius"
-          type="number"
-          hide-details
-        />
-      </template>
-    </theme-enabled-color-picker-field>
+      <theme-color-picker-field
+        v-model="widgetTitleBackgroundField"
+        :label="t('theme.widget.titleBackground')"
+        :color-label="t('common.text')"
+      />
+      <theme-color-picker-field
+        v-model="widgetContentBackgroundField"
+        :label="t('theme.widget.contentBackground')"
+        :color-label="t('common.text')"
+      />
+      <theme-enabled-color-picker-field
+        v-model="widgetBorderField"
+        :enable-label="t('theme.widget.border')"
+      >
+        <template #append>
+          <c-number-field
+            v-if="widgetBorderField.enabled"
+            v-model:value="widgetBorderField.radius"
+            :label="t('theme.widget.borderRadius')"
+            :min="0"
+            name="colors.widget.border.radius"
+            class="theme-widget-table-colors-form__border-radius"
+            type="number"
+            hide-details
+          />
+        </template>
+      </theme-enabled-color-picker-field>
 
       <widget-table-colors-preview
         :table="tablePreview"
         :widget="widgetPreview"
         :font-style="fontStyle"
-        class="mt-3"
       />
     </v-col>
   </v-row>

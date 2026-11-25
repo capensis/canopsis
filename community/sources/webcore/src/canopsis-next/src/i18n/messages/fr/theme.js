@@ -64,7 +64,7 @@ export default {
   preview: {
     title: 'Aperçu',
     widgetTitle: 'Titre du widget',
-    header: 'En-tête',
+    header: 'En-tête du tableau',
     tableRow: 'Ligne du tableau',
     secondTableRow: 'Deuxième ligne du tableau',
     hoveredRow: 'Ligne survolée',
@@ -76,7 +76,7 @@ export default {
 
     rowColor: 'Ligne des tableaux',
 
-    shiftRowEnable: 'Alterner les couleurs d’arrière-plan des tableaux',
+    shiftRowEnable: 'Deuxième ligne du tableau',
     shiftRowEnableHelpText:
       'Sélecteur pour activer/désactiver les changements de couleur pour les lignes des tableaux',
 
