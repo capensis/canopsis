@@ -1,6 +1,6 @@
 <template>
   <v-form @submit.prevent>
-    <c-modal-wrapper close>
+    <c-modal-wrapper close minimize>
       <template #title>
         <span>{{ config.assignedInstruction.name }}</span>
       </template>

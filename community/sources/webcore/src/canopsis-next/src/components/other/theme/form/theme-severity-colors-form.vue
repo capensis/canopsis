@@ -1,10 +1,26 @@
 <template>
   <v-row class="theme-form__colors" no-gutters>
     <v-col cols="12">
-      <theme-color-picker-field v-model="okField" :label="t('theme.state.ok')" />
-      <theme-color-picker-field v-model="minorField" :label="t('theme.state.minor')" />
-      <theme-color-picker-field v-model="majorField" :label="t('theme.state.major')" />
-      <theme-color-picker-field v-model="criticalField" :label="t('theme.state.critical')" />
+      <theme-color-picker-field
+        v-model="okField"
+        :label="t('theme.state.ok')"
+        :color-label="t('common.text')"
+      />
+      <theme-color-picker-field
+        v-model="minorField"
+        :label="t('theme.state.minor')"
+        :color-label="t('common.text')"
+      />
+      <theme-color-picker-field
+        v-model="majorField"
+        :label="t('theme.state.major')"
+        :color-label="t('common.text')"
+      />
+      <theme-color-picker-field
+        v-model="criticalField"
+        :label="t('theme.state.critical')"
+        :color-label="t('common.text')"
+      />
     </v-col>
   </v-row>
 </template>

@@ -78,12 +78,13 @@ export default {
     width: 100%;
     padding: 16px 0 24px;
 
-    .theme-color-picker-field,
-    .theme-enabled-color-picker-field {
+    > .v-col > .theme-color-picker-field,
+    > .v-col > .theme-enabled-color-picker-field {
       align-items: center;
       width: 100%;
+      min-height: 72px;
       flex: 0 0 100%;
-      padding: 12px 0 12px 16px;
+      padding: 8px 0 8px 16px;
 
       &:not(:last-of-type) {
         border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
