@@ -9,12 +9,18 @@
       <c-enabled-field
         :model-value="modelValue.enabled"
         :label="enableLabel"
-        class="py-2"
+        density="compact"
+        no-margin
         hide-details
         @update:model-value="updateField('enabled', $event)"
       >
         <template #append>
-          <c-help-icon v-if="enableHelpText" :text="enableHelpText" top />
+          <c-help-icon
+            v-if="enableHelpText"
+            :text="enableHelpText"
+            icon="help"
+            top
+          />
         </template>
       </c-enabled-field>
     </v-col>

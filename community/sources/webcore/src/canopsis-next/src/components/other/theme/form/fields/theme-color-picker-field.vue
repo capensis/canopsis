@@ -7,7 +7,12 @@
       >
         {{ label }}
       </label>
-      <c-help-icon v-if="helpText" :text="helpText" top />
+      <c-help-icon
+        v-if="helpText"
+        :text="helpText"
+        icon="help"
+        top
+      />
     </v-col>
     <v-col class="theme-color-picker-field__picker pa-0 d-flex align-center">
       <c-color-picker-field
@@ -58,6 +63,10 @@ export default {
 
 <style lang="scss">
 .theme-color-picker-field {
+  .v-btn {
+    text-transform: none !important;
+  }
+
   &__picker {
     display: flex;
     flex: 0 0 auto;
