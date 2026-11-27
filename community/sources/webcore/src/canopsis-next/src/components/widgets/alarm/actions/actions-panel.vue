@@ -455,6 +455,14 @@ export default {
         actions.push(variablesHelpAction, exportPdfAction);
       }
 
+      if (!this.isResolvedAlarm && this.isAlarmOpenedOrActionAllowedWithStateOk && !this.item.is_meta_alarm) {
+        actions.push({
+          type: ALARM_LIST_ACTIONS_TYPES.linkToMetaAlarm,
+          title: this.$t('alarm.actions.titles.linkToMetaAlarm'),
+          method: this.showLinkToMetaAlarmModal,
+        });
+      }
+
       if (this.isParentAlarmManualMetaAlarm) {
         actions.push({
           type: ALARM_LIST_ACTIONS_TYPES.removeAlarmsFromManualMetaAlarm,
@@ -931,6 +939,24 @@ export default {
           fetchList: params => this.fetchResolvedAlarmsListWithoutStore({
               params: { ...params, _id: this.item.entity._id },
             }),
+        },
+      });
+    },
+
+    showLinkToMetaAlarmModal() {
+      this.$modals.show({
+        name: MODALS.linkToMetaAlarm,
+        config: {
+          items: [this.item],
+          action: async (data) => {
+            if (data.id) {
+              await this.addAlarmsIntoMetaAlarm({ id: data.id, data });
+            } else {
+              await this.createMetaAlarm({ data });
+            }
+
+            await this.afterSubmit();
+          },
         },
       });
     },
