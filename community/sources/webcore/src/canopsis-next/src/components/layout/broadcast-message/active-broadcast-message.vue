@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import { pick } from 'lodash';
+import { orderBy, pick } from 'lodash';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -102,7 +102,9 @@ export default {
       return activeMessages.value.filter(message => message.maintenance || hasMatchingView(message));
     });
 
-    const setActiveMessages = (messages = []) => (activeMessages.value = messages);
+    const setActiveMessages = (messages = []) => (
+      activeMessages.value = orderBy(messages, ['priority', 'start'], ['asc', 'desc'])
+    );
 
     const fetchList = async () => {
       const data = await fetchActiveBroadcastMessagesListWithoutStore();

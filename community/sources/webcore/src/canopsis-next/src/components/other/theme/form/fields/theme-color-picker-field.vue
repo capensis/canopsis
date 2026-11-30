@@ -1,6 +1,6 @@
 <template>
   <v-row class="theme-color-picker-field ma-0" align="center" no-gutters>
-    <v-col class="theme-color-picker-field__label-wrapper pa-0" cols="auto">
+    <v-col v-if="label || helpText" class="theme-color-picker-field__label-wrapper pa-0" cols="auto">
       <label
         :class="{ 'theme-color-picker-field__label--disabled': disabled }"
         class="theme-color-picker-field__label mr-2"
@@ -21,6 +21,7 @@
         :icon="icon"
         :hide-label="!colorLabel"
         :disabled="disabled"
+        :size="size"
         justify-end
         hide-details
         @update:model-value="$emit('update:modelValue', $event)"
@@ -56,6 +57,10 @@ export default {
     disabled: {
       type: Boolean,
       default: false,
+    },
+    size: {
+      type: String,
+      default: undefined,
     },
   },
 };

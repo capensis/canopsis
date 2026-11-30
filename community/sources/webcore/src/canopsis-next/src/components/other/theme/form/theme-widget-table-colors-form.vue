@@ -42,16 +42,16 @@
         :enable-label="t('theme.widget.border')"
       >
         <template #append>
-          <c-number-field
-            v-if="widgetBorderField.enabled"
-            v-model:value="widgetBorderField.radius"
-            :label="t('theme.widget.borderRadius')"
-            :min="0"
-            name="colors.widget.border.radius"
-            class="theme-widget-table-colors-form__border-radius"
-            type="number"
-            hide-details
-          />
+          <div class="theme-widget-table-colors-form__border-radius">
+            <c-number-field
+              v-if="widgetBorderField.enabled"
+              v-model:value="widgetBorderField.radius"
+              :label="t('theme.widget.borderRadius')"
+              :min="0"
+              name="colors.widget.border.radius"
+              hide-details
+            />
+          </div>
         </template>
       </theme-enabled-color-picker-field>
 
@@ -153,7 +153,13 @@ export default {
 .theme-widget-table-colors-form {
   &__border-radius {
     flex: 0 0 100px;
+    width: 100px;
+    min-height: 48px;
     margin-right: 8px;
+
+    input::-webkit-inner-spin-button {
+      opacity: 1;
+    }
   }
 }
 </style>
