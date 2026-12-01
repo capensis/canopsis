@@ -43,6 +43,24 @@ func TestEntityPatternToSql(t *testing.T) {
 	}
 }
 
+func TestEntityPatternToSqlRejectsNonSchemaStringFields(t *testing.T) {
+	for _, field := range []string{"pause.author", "pause.initiator", "upstream"} {
+		t.Run(field, func(t *testing.T) {
+			p := pattern.Entity{{
+				{
+					Field:     field,
+					Condition: pattern.NewStringCondition(pattern.ConditionEqual, "test"),
+				},
+			}}
+
+			_, err := db.EntityPatternToSql(p, "entity")
+			if !errors.Is(err, pattern.ErrUnsupportedField) {
+				t.Fatalf("expected unsupported field error but got %v", err)
+			}
+		})
+	}
+}
+
 func getEntityToMongoQueryDataSets() map[string]entityDataSet {
 	return map[string]entityDataSet{
 		"given pause author condition": {
