@@ -21,6 +21,7 @@ export default {
     [AVAILABILITY_VALUE_FILTER_METHODS.less]: 'Moins que',
   },
   popups: {
+    fetchFailed: 'Échec du chargement des disponibilités',
     exportCSVFailed: 'Échec de l\'exportation des disponibilités au format CSV',
   },
 };
