@@ -113,6 +113,7 @@ export const useMetricsStore = defineStore('metrics', () => {
       method = 'post',
       dataPreparer = response => response?.data ?? [],
       metaPreparer = response => response?.meta ?? {},
+      throwOnError = false,
     },
   ) => {
     try {
@@ -128,6 +129,18 @@ export const useMetricsStore = defineStore('metrics', () => {
 
       return response;
     } catch (err) {
+      if (throwOnError) {
+        setBucketByName(bucketName, widgetId, {
+          widgetId,
+          items: [],
+          meta: { total_count: 0 },
+          pending: false,
+          error: err,
+        });
+
+        throw err;
+      }
+
       console.error(err);
 
       setBucketByName(bucketName, widgetId, { widgetId, pending: false });
@@ -225,6 +238,7 @@ export const useMetricsStore = defineStore('metrics', () => {
       route: API_ROUTES.metrics.availability,
       method: 'get',
       dataPreparer: prepareAvailabilitiesResponse,
+      throwOnError: true,
     });
   const fetchAvailability = fetchAvailabilityList;
   const fetchAvailabilityWithoutStore = ({ params } = {}) =>

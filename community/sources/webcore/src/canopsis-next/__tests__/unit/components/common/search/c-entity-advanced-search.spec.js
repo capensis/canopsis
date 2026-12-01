@@ -56,7 +56,10 @@ describe('c-entity-advanced-search', () => {
     vi.restoreAllMocks();
   });
 
-  it('fetches dictionary keys and populates Infos and Component infos', async () => {
+  it.each([
+    [CEntityAdvancedSearch, [ENTITY_PATTERN_FIELDS.infos, ENTITY_PATTERN_FIELDS.componentInfos]],
+    [CAvailabilityAdvancedSearch, [ENTITY_PATTERN_FIELDS.infos]],
+  ])('fetches dictionary keys and populates info fields for %o', async (component, fields) => {
     let resolveKeys;
     const keysResponse = new Promise((resolve) => {
       resolveKeys = resolve;
@@ -65,7 +68,7 @@ describe('c-entity-advanced-search', () => {
       ? keysResponse
       : Promise.resolve({ data: [] }));
 
-    const search = factory();
+    const search = factory(component);
 
     await nextTick();
 
@@ -80,7 +83,7 @@ describe('c-entity-advanced-search', () => {
 
     expect(search.props('pending')).toBe(false);
 
-    for (const field of [ENTITY_PATTERN_FIELDS.infos, ENTITY_PATTERN_FIELDS.componentInfos]) {
+    for (const field of fields) {
       const attribute = search.props('attributes').find(item => item.value === field);
 
       expect(attribute.disabled).toBe(false);
@@ -95,6 +98,41 @@ describe('c-entity-advanced-search', () => {
         }),
       ]);
     }
+  });
+
+  it('loads Availability aliases from the API and includes them in search patterns', async () => {
+    const property = {
+      _id: 'environment',
+      name: 'environment',
+      alias: 'ENV',
+      type: ENTITY_INFO_PROPERTY_TYPES.string,
+    };
+    requestGet.mockImplementation(url => Promise.resolve({
+      data: url === API_ROUTES.entityInfosProperties ? [property] : [],
+    }));
+
+    const search = factory(CAvailabilityAdvancedSearch);
+
+    await flushPromises();
+
+    expect(requestGet).toHaveBeenCalledWith(API_ROUTES.entityInfosProperties, {
+      params: { paginate: false },
+    });
+
+    const alias = search.props('attributes').find(item => item.alias);
+
+    expect(alias).toEqual(expect.objectContaining({ value: 'ENV', disabled: false }));
+    expect(formToAdvancedSearch([{
+      attribute: alias.value,
+      alias: alias.alias,
+      operator: PATTERN_OPERATORS.equal,
+      fieldType: PATTERN_FIELD_TYPES.string,
+      value: 'production',
+    }]).search_pattern).toEqual([[{
+      alias: 'ENV',
+      cond: { type: 'eq', value: 'production' },
+      field_type: PATTERN_FIELD_TYPES.string,
+    }]]);
   });
 
   it('passes aliases loaded by the widget to the search reactively', async () => {
@@ -227,7 +265,7 @@ describe('c-entity-advanced-search', () => {
     }]]);
   });
 
-  it('preserves the other search fields for Availability', async () => {
+  it('only offers supported fields for Availability and preserves entity search fields', async () => {
     const entitySearch = factory();
 
     await flushPromises();
@@ -240,12 +278,25 @@ describe('c-entity-advanced-search', () => {
 
     await flushPromises();
 
-    const availabilityFields = availabilitySearch.props('attributes').map(item => item.value);
+    const availabilityFields = availabilitySearch.props('attributes')
+      .filter(item => !item.header)
+      .map(item => item.value);
 
-    expect(availabilityFields).toEqual(expect.arrayContaining(entityFields.map(field =>
-      field === ENTITY_PATTERN_FIELDS.id ? ENTITY_PATTERN_FIELDS.customId : field)));
-    expect(availabilityFields).toHaveLength(entityFields.length + 1);
+    expect(availabilityFields).toEqual([
+      ENTITY_PATTERN_FIELDS.customId,
+      ENTITY_PATTERN_FIELDS.name,
+      ENTITY_PATTERN_FIELDS.type,
+      ENTITY_PATTERN_FIELDS.category,
+      ENTITY_PATTERN_FIELDS.component,
+      ENTITY_PATTERN_FIELDS.connector,
+      ENTITY_PATTERN_FIELDS.impactLevel,
+      ENTITY_PATTERN_FIELDS.enabled,
+      ENTITY_PATTERN_FIELDS.infos,
+    ]);
     expect(entityFields).toContain(ENTITY_PATTERN_FIELDS.id);
+    expect(entityFields).toContain(ENTITY_PATTERN_FIELDS.componentInfos);
+    expect(entityFields).toContain(ENTITY_PATTERN_FIELDS.pause);
+    expect(entityFields).toContain(ENTITY_PATTERN_FIELDS.lastEventDate);
     expect(entityFields).not.toContain(ENTITY_PATTERN_FIELDS.enabled);
   });
 });

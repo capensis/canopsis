@@ -4,6 +4,7 @@ import {
   isArray,
   isString,
   isNumber,
+  isBoolean,
   isUndefined,
   isEmpty,
   isObject,
@@ -88,7 +89,7 @@ export const useLazySearch = (
   const arrayValue = computed(() => {
     const unwrappedValue = unref(value);
 
-    if ((!unwrappedValue || isEmpty(unwrappedValue)) && !isNumber(unwrappedValue)) {
+    if ((!unwrappedValue || isEmpty(unwrappedValue)) && !isNumber(unwrappedValue) && !isBoolean(unwrappedValue)) {
       return [];
     }
 
@@ -268,7 +269,7 @@ export const useLazySearch = (
    * @param {Array} newSelectedItems - The new list of selected items.
    */
   const changeSelectedItems = (newSelectedItems) => {
-    if (!newSelectedItems && newSelectedItems !== 0) {
+    if (!newSelectedItems && newSelectedItems !== 0 && !isBoolean(newSelectedItems)) {
       selectedItems.value = [];
 
       updateModel('');
