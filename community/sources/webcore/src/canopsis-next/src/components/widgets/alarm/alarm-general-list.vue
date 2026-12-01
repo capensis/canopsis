@@ -6,7 +6,12 @@
       </span>
     </template>
 
-    <v-data-table :headers="headers" :items="items" :row-props="rowProps" />
+    <v-data-table
+      :headers="headers"
+      :items="items"
+      :row-props="rowProps"
+      class="alarm-general-list__table"
+    />
   </c-collapse-panel>
 </template>
 
@@ -73,3 +78,14 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.alarm-general-list__table {
+  --c-table-background: transparent;
+  --c-table-row-color: transparent;
+}
+
+.alarm-general-list__table :deep(.v-data-table-footer__items-per-page .v-field) {
+  background-color: rgb(var(--v-theme-surface));
+}
+</style>

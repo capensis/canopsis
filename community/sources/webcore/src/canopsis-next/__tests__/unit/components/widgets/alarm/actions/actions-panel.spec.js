@@ -55,7 +55,8 @@ vi.mock('@/helpers/async', () => ({
 
 const stubs = {
   'shared-actions-panel': {
-    props: ['actions'],
+    name: 'SharedActionsPanel',
+    props: ['actions', 'inlineCount'],
     template: `
       <div class="shared-actions-panel">
         <button
@@ -107,7 +108,12 @@ describe('actions-panel', () => {
     addBookmarkToAlarm,
     removeBookmarkFromAlarm,
   } = createAlarmModule();
-  const { metaAlarmModule, removeAlarmsFromMetaAlarm } = createMetaAlarmModule();
+  const {
+    metaAlarmModule,
+    createMetaAlarm,
+    addAlarmsIntoMetaAlarm,
+    removeAlarmsFromMetaAlarm,
+  } = createMetaAlarmModule();
   const { alarmDetailsModule, fetchAlarmDetailsWithoutStore } = createAlarmDetailsModule();
 
   const { declareTicketRuleModule, fetchAssignedDeclareTicketsWithoutStore } =
@@ -304,6 +310,45 @@ describe('actions-panel', () => {
     });
     // getActionsInlineCount returns quickActions.length + 1 (menu button) if not all actions are quick
     expect(wrapper.vm.additionalProps.inlineCount).toBeGreaterThanOrEqual(quickActions.length);
+  });
+
+  test.each([
+    [ALARM_LIST_ACTIONS_TYPES.linkToMetaAlarm, null, 'center_focus_strong'],
+    [ALARM_LIST_ACTIONS_TYPES.removeAlarmsFromManualMetaAlarm, parentAlarm, 'link_off'],
+    [ALARM_LIST_ACTIONS_TYPES.removeAlarmsFromAutoMetaAlarm, {
+      meta_alarm_rule: { type: META_ALARMS_RULE_TYPES.attribute },
+    }, 'link_off'],
+  ])('Configured %s quick action is displayed inline', (type, metaAlarm, icon) => {
+    const wrapper = factory({
+      store: createMockedStoreModules([authModuleWithAccess, alarmModule]),
+      propsData: {
+        item: alarm,
+        widget: { parameters: { quickActions: [type] } },
+        parentAlarm: metaAlarm,
+      },
+    });
+
+    const panel = wrapper.findComponent({ name: 'SharedActionsPanel' });
+
+    expect(panel.exists()).toBe(true);
+    expect(panel.props('actions')[0]).toEqual(expect.objectContaining({ type, icon }));
+    expect(panel.props('inlineCount')).toBe(2);
+    expect(selectActionByType(wrapper, type).exists()).toBe(true);
+  });
+
+  test.each([
+    ALARM_LIST_ACTIONS_TYPES.removeAlarmsFromManualMetaAlarm,
+    ALARM_LIST_ACTIONS_TYPES.removeAlarmsFromAutoMetaAlarm,
+  ])('Configured %s quick action is hidden outside a meta alarm', (type) => {
+    const wrapper = factory({
+      store: createMockedStoreModules([authModuleWithAccess, alarmModule]),
+      propsData: {
+        item: alarm,
+        widget: { parameters: { quickActions: [type] } },
+      },
+    });
+
+    expect(selectActionByType(wrapper, type).exists()).toBe(false);
   });
 
   afterEach(() => {
@@ -1347,6 +1392,63 @@ describe('actions-panel', () => {
     });
 
     expect(refreshAlarmsList).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ['existing', { id: 'meta-alarm-id', alarms: [alarm._id], comment: 'Link alarm' }],
+    ['new', { name: 'New meta alarm', alarms: [alarm._id], comment: 'Group alarm' }],
+  ])('Link to meta alarm action opens the modal and submits to a %s meta alarm', async (description, data) => {
+    const wrapper = factory({
+      store: createMockedStoreModules([authModuleWithAccess, alarmModule, metaAlarmModule]),
+      propsData: {
+        item: alarm,
+        widget,
+        refreshAlarmsList,
+      },
+    });
+
+    await selectActionByType(wrapper, ALARM_LIST_ACTIONS_TYPES.linkToMetaAlarm).trigger('click');
+
+    expect($modals.show).toHaveBeenCalledWith({
+      name: MODALS.linkToMetaAlarm,
+      config: {
+        items: [alarm],
+        action: expect.any(Function),
+      },
+    });
+
+    const [{ config }] = $modals.show.mock.calls[0];
+
+    await config.action(data);
+
+    const submitAction = data.id ? addAlarmsIntoMetaAlarm : createMetaAlarm;
+    const unusedAction = data.id ? createMetaAlarm : addAlarmsIntoMetaAlarm;
+
+    expect(submitAction).toHaveBeenCalledWith(expect.any(Object), data.id ? { id: data.id, data } : { data });
+    expect(unusedAction).not.toHaveBeenCalled();
+
+    expect(refreshAlarmsList).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ['meta alarm', { ...alarm, is_meta_alarm: true }, authModuleWithAccess],
+    ['resolved alarm', { ...alarm, v: { ...alarm.v, resolved: timestamp } }, authModuleWithAccess],
+    ['closed alarm', {
+      ...alarm,
+      v: { ...alarm.v, status: { val: ALARM_STATUSES.closed } },
+    }, authModuleWithAccess],
+    ['cancelled alarm', {
+      ...alarm,
+      v: { ...alarm.v, status: { val: ALARM_STATUSES.cancelled } },
+    }, authModuleWithAccess],
+    ['alarm without permission', alarm, authModule],
+  ])('Link to meta alarm action is hidden for a %s', (description, item, auth) => {
+    const wrapper = factory({
+      store: createMockedStoreModules([auth, alarmModule]),
+      propsData: { item, widget },
+    });
+
+    expect(selectActionByType(wrapper, ALARM_LIST_ACTIONS_TYPES.linkToMetaAlarm).exists()).toBe(false);
   });
 
   test('Remove alarms from manual meta alarm modal showed after trigger remove alarms from manual meta alarm action', async () => {
