@@ -13,6 +13,7 @@
       v-model:value="patterns"
       :alarm-attributes="alarmAttributes"
       :entity-attributes="entityAttributes"
+      :excluded-entity-attributes="excludedEntityAttributes"
       :pbehavior-attributes="pbehaviorAttributes"
       :pending="pending"
       :with-alarm="withAlarm"
@@ -30,7 +31,7 @@
 import { pick } from 'lodash';
 import { computed } from 'vue';
 
-import { PATTERNS_FIELDS } from '@/constants';
+import { EXCLUDED_ENTITY_PATTERN_FIELDS_BY_WIDGET_TYPE, PATTERNS_FIELDS } from '@/constants';
 
 import { useFormContext } from '@/hooks/form';
 import {
@@ -48,6 +49,10 @@ const FILTER_FORM_PATTERNS_FIELDS = [
 
 export default {
   props: {
+    widgetType: {
+      type: String,
+      required: false,
+    },
     withAlarm: {
       type: Boolean,
       default: false,
@@ -99,6 +104,10 @@ export default {
         props.readonly,
       );
 
+    const excludedEntityAttributes = computed(
+      () => EXCLUDED_ENTITY_PATTERN_FIELDS_BY_WIDGET_TYPE[props.widgetType] ?? [],
+    );
+
     const patterns = computed({
       get: () => pick(form.values.value, FILTER_FORM_PATTERNS_FIELDS),
       set: (value) => {
@@ -114,6 +123,7 @@ export default {
       pending,
       alarmAttributes,
       entityAttributes,
+      excludedEntityAttributes,
       eventAttributes,
       pbehaviorAttributes,
     };

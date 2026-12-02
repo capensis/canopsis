@@ -103,7 +103,6 @@ export default {
         'afterSubmit',
         'filter',
         'corporate',
-        'widgetType',
         'withoutLink',
       ]),
     );

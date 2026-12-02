@@ -74,6 +74,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    excludedAttributes: {
+      type: Array,
+      default: () => [],
+    },
     disabled: {
       type: Boolean,
       default: false,
@@ -416,7 +420,8 @@ export default {
     },
 
     availableEntityAttributes() {
-      return mergePatternAttributes(this.entityAttributes, this.attributes);
+      return mergePatternAttributes(this.entityAttributes, this.attributes)
+        .filter(({ value }) => !this.excludedAttributes.includes(value));
     },
   },
   mounted() {
