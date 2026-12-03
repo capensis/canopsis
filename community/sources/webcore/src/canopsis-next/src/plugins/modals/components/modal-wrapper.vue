@@ -188,6 +188,11 @@ onMounted(() => (ready.value = true));
     }
   }
 
+  // Use the viewport directly so nested flex scroll areas update when DevTools opens.
+  &:not(.v-dialog--fullscreen) > .v-overlay__content:not(.v-dialog__content--minimized) {
+    max-height: calc(100dvh - 48px);
+  }
+
   &.v-dialog--scrollable > .v-overlay__content > .v-card,
   &.v-dialog--scrollable > .v-overlay__content > .v-form > .v-card {
     overflow: hidden;
@@ -195,7 +200,6 @@ onMounted(() => (ready.value = true));
 
   > .v-overlay__content.v-dialog__content--auto-height {
     height: auto !important;
-    max-height: calc(100% - 48px);
     overflow: hidden;
     padding: 0;
     display: flex;

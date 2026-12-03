@@ -264,7 +264,7 @@ app.use(modalsPlugin, {
     [MODALS.createTag]: { maxWidth: 920 },
     [MODALS.createTemplateTestingData]: { autoHeight: true },
     [MODALS.createTemplateTestingTest]: { autoHeight: true },
-    [MODALS.createTheme]: { maxWidth: 900, autoHeight: true },
+    [MODALS.createTheme]: { maxWidth: 900 },
     [MODALS.createTicketStatusJob]: { maxWidth: 1200, autoHeight: true },
     [MODALS.stopJobs]: { maxWidth: 720, autoHeight: true },
     [MODALS.createTreeOfDependenciesMap]: { maxWidth: 1334, autoHeight: true },

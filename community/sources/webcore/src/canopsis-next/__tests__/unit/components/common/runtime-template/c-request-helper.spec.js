@@ -1,8 +1,8 @@
-import { generateShallowRenderer } from '@unit/utils/vue';
-import { flushPromises } from '@vue/test-utils';
+import { flushPromises, shallowMount } from '@vue/test-utils';
 import axios from 'axios';
 import AxiosMockAdapter from 'axios-mock-adapter';
 import Faker from 'faker';
+import { createPinia, disposePinia } from 'pinia';
 
 import { RESPONSE_STATUSES, VIEW_PERIODIC_REFRESH_KEY } from '@/constants';
 
@@ -20,8 +20,12 @@ describe('c-request-helper', () => {
   const helperId = Faker.datatype.uuid();
   const mockFn = vi.fn(context => Promise.resolve(`<div>${JSON.stringify(context)}</div>`));
   let consoleErrorSpy;
+  let pinia;
+  let wrappers;
 
   beforeEach(() => {
+    pinia = createPinia();
+    wrappers = [];
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     global.window = global.window || {
@@ -43,6 +47,9 @@ describe('c-request-helper', () => {
   });
 
   afterEach(() => {
+    wrappers.filter(wrapper => wrapper.exists()).forEach(wrapper => wrapper.unmount());
+    disposePinia(pinia);
+
     /**
      * Ensure window._handlebarsRequestHelper exists before component cleanup tries to delete from it
      */
@@ -56,14 +63,24 @@ describe('c-request-helper', () => {
     vi.clearAllMocks();
   });
 
-  const factory = generateShallowRenderer(CRequestHelper, {
-    stubs,
-    parentComponent: {
-      provide: {
-        [VIEW_PERIODIC_REFRESH_KEY]: periodicRefresh,
+  afterAll(() => axiosMockAdapter.restore());
+
+  const factory = ({ propsData }) => {
+    const wrapper = shallowMount(CRequestHelper, {
+      props: propsData,
+      global: {
+        plugins: [pinia],
+        stubs,
+        provide: {
+          [VIEW_PERIODIC_REFRESH_KEY]: periodicRefresh,
+        },
       },
-    },
-  });
+    });
+
+    wrappers.push(wrapper);
+
+    return wrapper;
+  };
 
   test('Does not send request when helperData is not available', async () => {
     delete global.window._handlebarsRequestHelper[helperId];
@@ -164,7 +181,7 @@ describe('c-request-helper', () => {
 
     expect(periodicRefresh.childrenHandlers).toHaveLength(1);
 
-    wrapper.destroy();
+    wrapper.unmount();
 
     await periodicRefresh.notify();
 
@@ -209,17 +226,133 @@ describe('c-request-helper', () => {
     expect(wrapper.vm.template).toContain('Error while fetching data');
   });
 
-  test('Cancels request on component unmount', async () => {
-    axiosMockAdapter.onGet('https://api.example.com/data').reply(200, { data: 'test' });
+  test('Ignores a GET response after component unmount', async () => {
+    let resolveResponse;
+
+    axiosMockAdapter.onGet('https://api.example.com/data').reply(() => new Promise((resolve) => {
+      resolveResponse = resolve;
+    }));
 
     const wrapper = factory({
       propsData: { helperId },
     });
 
-    wrapper.destroy();
+    wrapper.unmount();
+    resolveResponse([200, { data: 'test' }]);
 
     await flushPromises();
 
     expect(global.window._handlebarsRequestHelper[helperId]).toBeUndefined();
+    expect(mockFn).not.toHaveBeenCalled();
+    expect(wrapper.vm.template).toBe('');
+  });
+
+  test('Reuses a completed GET when a new helper mounts within one second', async () => {
+    const secondId = `${helperId}-second`;
+
+    global.window._handlebarsRequestHelper[secondId] = global.window._handlebarsRequestHelper[helperId];
+    axiosMockAdapter.onGet('https://api.example.com/data').reply(200, { data: 'cached' });
+
+    const first = factory({ propsData: { helperId } });
+
+    await flushPromises();
+    first.unmount();
+
+    const second = factory({ propsData: { helperId: secondId } });
+
+    await flushPromises();
+
+    expect(axiosMockAdapter.history.get).toHaveLength(1);
+    expect(mockFn).toHaveBeenCalledTimes(2);
+    expect(second.vm.template).toContain('cached');
+  });
+
+  test('Reuses an ongoing GET across an unmount and remount', async () => {
+    const secondId = `${helperId}-second`;
+    let resolveResponse;
+
+    global.window._handlebarsRequestHelper[secondId] = global.window._handlebarsRequestHelper[helperId];
+    axiosMockAdapter.onGet('https://api.example.com/data').reply(() => new Promise((resolve) => {
+      resolveResponse = resolve;
+    }));
+
+    const first = factory({ propsData: { helperId } });
+
+    first.unmount();
+
+    const second = factory({ propsData: { helperId: secondId } });
+
+    expect(axiosMockAdapter.history.get).toHaveLength(1);
+
+    resolveResponse([200, { data: 'shared' }]);
+    await flushPromises();
+
+    expect(mockFn).toHaveBeenCalledTimes(1);
+    expect(second.vm.template).toContain('shared');
+  });
+
+  test('Shares a GET across helpers while rendering their own response contexts', async () => {
+    const secondId = `${helperId}-second`;
+    const secondFn = vi.fn(() => Promise.resolve('<div>second template</div>'));
+    const { options } = global.window._handlebarsRequestHelper[helperId];
+
+    global.window._handlebarsRequestHelper[secondId] = {
+      options: {
+        fn: secondFn,
+        hash: { ...options.hash, path: 'data', variable: 'result' },
+      },
+    };
+    axiosMockAdapter.onGet('https://api.example.com/data').reply(200, { data: { value: 'shared' } });
+
+    factory({ propsData: { helperId } });
+
+    const second = factory({ propsData: { helperId: secondId } });
+
+    await flushPromises();
+
+    expect(axiosMockAdapter.history.get).toHaveLength(1);
+    expect(mockFn).toHaveBeenCalledWith({ data: { value: 'shared' } });
+    expect(secondFn).toHaveBeenCalledWith({ result: { value: 'shared' } });
+    expect(second.vm.template).toContain('second template');
+
+    await periodicRefresh.notify();
+    await flushPromises();
+
+    expect(axiosMockAdapter.history.get).toHaveLength(2);
+    expect(mockFn).toHaveBeenCalledTimes(2);
+    expect(secondFn).toHaveBeenCalledTimes(2);
+  });
+
+  test('Ignores a block that finishes rendering after component unmount', async () => {
+    let resolveHtml;
+
+    mockFn.mockImplementationOnce(() => new Promise((resolve) => {
+      resolveHtml = resolve;
+    }));
+    axiosMockAdapter.onGet('https://api.example.com/data').reply(200, {});
+
+    const wrapper = factory({ propsData: { helperId } });
+
+    await flushPromises();
+    wrapper.unmount();
+    resolveHtml('<div>stale template</div>');
+    await flushPromises();
+
+    expect(axiosMockAdapter.history.get).toHaveLength(1);
+    expect(wrapper.vm.template).toBe('');
+  });
+
+  test('Still cancels an individual POST on unmount', async () => {
+    global.window._handlebarsRequestHelper[helperId].options.hash.method = 'post';
+    axiosMockAdapter.onPost('https://api.example.com/data').reply(200, {});
+
+    const wrapper = factory({ propsData: { helperId } });
+    const [{ cancelToken }] = axiosMockAdapter.history.post;
+
+    wrapper.unmount();
+    await flushPromises();
+
+    expect(cancelToken.reason.message).toBe('Component unmounted');
+    expect(mockFn).not.toHaveBeenCalled();
   });
 });

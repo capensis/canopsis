@@ -6,7 +6,11 @@
     :max="max"
     :required="required"
     type="number"
-  />
+  >
+    <template v-for="(_, slot) in $slots" #[slot]="slotProps">
+      <slot :name="slot" v-bind="slotProps || {}" />
+    </template>
+  </c-text-field>
 </template>
 
 <script setup>
