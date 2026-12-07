@@ -47,6 +47,7 @@
           v-model="parameters"
           :type="operationTypeField"
           :depth="1"
+          :with-template="false"
           name="operation.parameters"
         />
 

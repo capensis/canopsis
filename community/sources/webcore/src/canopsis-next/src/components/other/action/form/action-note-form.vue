@@ -1,6 +1,7 @@
 <template>
   <c-form-block-row :label="t('scenario.output')" :depth="depth" indented>
     <c-payload-textarea-field
+      v-if="withTemplate"
       :value="output"
       :name="`${name}.output`"
       :label="t('scenario.output')"
@@ -11,6 +12,12 @@
         <c-help-icon :text="t('scenario.outputHelp')" icon="help" left />
       </template>
     </c-payload-textarea-field>
+    <c-description-field
+      v-else
+      v-model="output"
+      :name="`${name}.output`"
+      :label="t('scenario.output')"
+    />
   </c-form-block-row>
 </template>
 
@@ -36,6 +43,10 @@ export default {
     templateVars: {
       type: Object,
       default: () => ({}),
+    },
+    withTemplate: {
+      type: Boolean,
+      default: true,
     },
   },
 

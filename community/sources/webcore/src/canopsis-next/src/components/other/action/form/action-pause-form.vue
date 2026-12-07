@@ -5,6 +5,7 @@
       :name="name"
       :depth="depth"
       :template-vars="templateVars"
+      :with-template="withTemplate"
       @update:model-value="$emit('update:modelValue', $event)"
     />
     <c-form-block-row :label="t('common.type')" :depth="depth" indented>
@@ -55,6 +56,10 @@ export default {
     templateVars: {
       type: Object,
       default: () => ({}),
+    },
+    withTemplate: {
+      type: Boolean,
+      default: true,
     },
   },
 
