@@ -242,11 +242,15 @@ export default {
       return query;
     },
 
-    fetchList() {
-      this.fetchAvailabilityList({
-        widgetId: this.widget._id,
-        params: this.getQuery(),
-      });
+    async fetchList() {
+      try {
+        await this.fetchAvailabilityList({
+          widgetId: this.widget._id,
+          params: this.getQuery(),
+        });
+      } catch {
+        this.$popups.error({ text: this.$t('availability.popups.fetchFailed') });
+      }
     },
 
     getExportQuery() {

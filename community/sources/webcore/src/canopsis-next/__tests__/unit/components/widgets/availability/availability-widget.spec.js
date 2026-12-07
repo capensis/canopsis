@@ -213,6 +213,23 @@ describe('availability-widget', () => {
     });
   });
 
+  test('Shows an error when fetching availability fails', async () => {
+    const popupError = vi.fn();
+    const wrapper = factory({
+      store: createStore(),
+      propsData: { tabId, widget },
+      mocks: { $popups: { error: popupError } },
+    });
+
+    await flushPromises();
+
+    metrics.fetchAvailabilityList.mockRejectedValueOnce({ search_pattern: 'Invalid search' });
+
+    await wrapper.vm.fetchList();
+
+    expect(popupError).toHaveBeenCalledWith({ text: 'availability.popups.fetchFailed' });
+  });
+
   test('Filters changed after trigger availability filters', async () => {
     const wrapper = factory({
       store,

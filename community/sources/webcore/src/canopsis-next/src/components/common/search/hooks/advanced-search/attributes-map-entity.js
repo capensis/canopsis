@@ -19,6 +19,7 @@ import { useEntityInfosKeys, useAdvancedSearchGroupedAttributes } from './basic'
 
 export const useEntityAdvancedSearchAttributes = ({
   groups = ENTITY_GROUPED_ADVANCED_SEARCH_FIELDS,
+  withPbehavior = true,
 } = {}) => {
   const { t } = useI18n();
   const { pending: infosPending, entityItems: infosItems } = useEntityInfosKeys();
@@ -39,12 +40,12 @@ export const useEntityAdvancedSearchAttributes = ({
     getText: (field, attrs) => attrs.text ?? t(ENTITY_FIELDS_TO_LABELS_KEYS[field], 2),
     groups,
     aliases: entityInfoPropertiesWithAlias,
-    extraGroups: [
+    extraGroups: withPbehavior ? [
       {
         headerKey: ADVANCED_SEARCH_GROUPS.pbehavior,
         fields: ADVANCED_SEARCH_PBEHAVIOR_INFO_FIELDS,
       },
-    ],
+    ] : [],
   });
 
   return {
