@@ -53,6 +53,7 @@
             :readonly="readonly"
             :name="preparedEntityName"
             :attributes="entityAttributes"
+            :excluded-attributes="excludedEntityAttributes"
             :entity-types="entityTypes"
             with-type
             @update:patterns="
@@ -266,6 +267,10 @@ export default {
       default: () => [],
     },
     entityAttributes: {
+      type: Array,
+      default: () => [],
+    },
+    excludedEntityAttributes: {
       type: Array,
       default: () => [],
     },
