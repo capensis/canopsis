@@ -66,6 +66,7 @@
         <template #day-label="day">
           <v-btn
             :color="day.present ? 'primary' : 'transparent'"
+            class="mx-1"
             variant="flat"
             size="x-small"
             icon

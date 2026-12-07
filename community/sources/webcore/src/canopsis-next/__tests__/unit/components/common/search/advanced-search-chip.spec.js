@@ -13,7 +13,8 @@ describe('advanced-search-chip', () => {
         stubs: {
           'c-tooltip': true,
           'c-icon': true,
-          'v-menu': { template: '<div><slot /></div>' },
+          'v-menu': { template: '<div><slot name="activator" :props="{}" /><slot /></div>' },
+          'v-chip': { template: '<span class="test-chip"><slot /></span>' },
         },
       },
     });
@@ -22,6 +23,40 @@ describe('advanced-search-chip', () => {
   };
 
   afterEach(() => wrapper?.unmount());
+
+  it.each([true, false])('displays the label for boolean value %s', async (value) => {
+    factory({
+      modelValue: value,
+      items: [{ text: 'True', value: true }, { text: 'False', value: false }],
+    });
+
+    await flushPromises();
+
+    expect(wrapper.find('.test-chip').text()).toBe(value ? 'True' : 'False');
+
+    await wrapper.setProps({ modelValue: !value });
+    await flushPromises();
+
+    expect(wrapper.find('.test-chip').text()).toBe(value ? 'False' : 'True');
+  });
+
+  it.each([true, false])('preserves boolean value %s when selected', async (value) => {
+    const list = factory({
+      items: [{ text: 'True', value: true }, { text: 'False', value: false }],
+    });
+
+    await flushPromises();
+
+    list.vm.$emit('update:value', value);
+    await flushPromises();
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([[value]]);
+
+    await wrapper.setProps({ modelValue: value });
+    await flushPromises();
+
+    expect(wrapper.find('.test-chip').text()).toBe(value ? 'True' : 'False');
+  });
 
   it('updates the dropdown when aliases arrive after dictionary keys', async () => {
     const infos = {
