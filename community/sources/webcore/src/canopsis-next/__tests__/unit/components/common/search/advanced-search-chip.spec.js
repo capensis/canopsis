@@ -1,5 +1,7 @@
 import { flushPromises, shallowMount } from '@vue/test-utils';
 
+import { KEY_CODES } from '@/constants';
+
 import AdvancedSearchChip from '@/components/common/search/partials/advanced-search-chip.vue';
 import VariablesList from '@/components/common/text-editor/variables-list.vue';
 
@@ -115,5 +117,87 @@ describe('advanced-search-chip', () => {
     await flushPromises();
 
     expect(list.props('items')).toBe(cachedItems);
+  });
+
+  describe('search matching', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it.each(['etat', 'ÉTAT', 'e\u0301tat'])('ignores accents when filtering local suggestions for %s', async (search) => {
+      const items = [
+        { label: 'État', value: 'state' },
+        { label: 'Etat secondaire', value: 'secondary_state' },
+        { label: 'Statut', value: 'status' },
+      ];
+      const list = factory({ items, itemText: 'label', alwaysActive: true });
+
+      await flushPromises();
+      await wrapper.find('input').setValue(search);
+      await vi.advanceTimersByTimeAsync(100);
+      await flushPromises();
+
+      expect(list.props('items')).toEqual(items.slice(0, 2));
+      expect(list.props('ignoreAccents')).toBe(true);
+    });
+
+    it.each(['etat', 'ÉTAT', 'e\u0301tat'])('ignores accents when selecting a local suggestion with Enter for %s', async (search) => {
+      factory({ items: [{ text: 'État', value: 'state' }], alwaysActive: true });
+
+      await flushPromises();
+      await wrapper.find('input').setValue(search);
+      await wrapper.find('input').trigger('keydown', { keyCode: KEY_CODES.enter });
+
+      expect(wrapper.emitted('update:modelValue')).toEqual([['state']]);
+    });
+
+    it('preserves accents in free text values', async () => {
+      factory({ allowText: true, alwaysActive: true });
+
+      await flushPromises();
+      await wrapper.find('input').setValue('État');
+      await wrapper.find('input').trigger('keydown', { keyCode: KEY_CODES.enter });
+
+      expect(wrapper.emitted('update:modelValue')).toEqual([['État']]);
+    });
+
+    it('preserves lazy search queries and server suggestions', async () => {
+      const items = [{ text: 'État', value: 'state' }, { text: 'Statut', value: 'status' }];
+      const fetchItems = vi.fn().mockResolvedValue({
+        data: items,
+        meta: { total_count: items.length, page_count: 1 },
+      });
+      const list = factory({ fetchItems, alwaysActive: true });
+
+      await flushPromises();
+      fetchItems.mockClear();
+
+      await wrapper.find('input').setValue('ÉTAT');
+      await vi.advanceTimersByTimeAsync(100);
+      await flushPromises();
+
+      expect(fetchItems).toHaveBeenCalledWith({ params: expect.objectContaining({ search: 'ÉTAT' }) });
+      expect(list.props('items')).toEqual(items);
+      expect(list.props('ignoreAccents')).toBe(false);
+    });
+
+    it('keeps accent-sensitive Enter selection for lazy search fields', async () => {
+      const items = [{ text: 'État', value: 'state' }];
+      const fetchItems = vi.fn().mockResolvedValue({
+        data: items,
+        meta: { total_count: items.length, page_count: 1 },
+      });
+      factory({ items, fetchItems, alwaysActive: true });
+
+      await flushPromises();
+      await wrapper.find('input').setValue('etat');
+      await wrapper.find('input').trigger('keydown', { keyCode: KEY_CODES.enter });
+
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+      await wrapper.find('input').setValue('ÉTAT');
+      await wrapper.find('input').trigger('keydown', { keyCode: KEY_CODES.enter });
+
+      expect(wrapper.emitted('update:modelValue')).toEqual([['state']]);
+    });
   });
 });

@@ -97,6 +97,7 @@
       :item-text="itemText"
       :item-value="itemValue"
       :children-key="childrenKey"
+      :ignore-accents="!fetchItems"
       return-object
       @update:value="selectItem"
       @fetch:more="showMore"
@@ -121,7 +122,7 @@
 </template>
 
 <script>
-import { isArray, isEqual } from 'lodash';
+import { deburr, isArray, isEqual } from 'lodash';
 import { computed, ref, watch, toRef, inject, nextTick, onMounted, onBeforeUnmount } from 'vue';
 
 import { KEY_CODES, REGISTER_LAST_INPUT_FOCUS_KEY } from '@/constants';
@@ -241,6 +242,11 @@ export default {
     );
 
     /**
+     * Ignores accents when matching local suggestions, preserving lazy search matching.
+     */
+    const normalizeSearchText = value => (props.fetchItems ? value : deburr(value))?.toLowerCase();
+
+    /**
      * Fetches and filters items based on search parameters, returning the filtered data along with metadata about the
      * total count and page count.
      * We need it to simulate the same behavior as on real search request.
@@ -254,9 +260,11 @@ export default {
       let data = props.items;
 
       if (params?.search) {
-        const lowerSearch = String(params.search).toLowerCase();
+        const normalizedSearch = normalizeSearchText(String(params.search));
 
-        data = filterAdvancedSearchItems(data, item => item[props.itemText]?.toLowerCase().includes(lowerSearch),
+        data = filterAdvancedSearchItems(
+          data,
+          item => normalizeSearchText(item[props.itemText])?.includes(normalizedSearch),
         );
       }
 
@@ -510,8 +518,9 @@ export default {
           return;
         }
 
-        const lowerInputValue = inputValue.value.toLowerCase();
-        const selectedItem = props.items.find(item => item[props.itemText]?.toLowerCase().startsWith(lowerInputValue),
+        const normalizedInputValue = normalizeSearchText(inputValue.value);
+        const selectedItem = props.items.find(
+          item => normalizeSearchText(item[props.itemText])?.startsWith(normalizedInputValue),
         );
 
         if (selectedItem) {

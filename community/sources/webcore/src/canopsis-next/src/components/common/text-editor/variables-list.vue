@@ -25,7 +25,12 @@
     <template #item-title="{ item }">
       <c-layout gap="4" justify="space-between">
         <c-layout v-if="item[itemText] || item.alias" align="center">
-          <v-list-item-mask v-if="item[itemText]" :text="item[itemText]" :mask="search" />
+          <v-list-item-mask
+            v-if="item[itemText]"
+            :text="item[itemText]"
+            :mask="search"
+            :ignore-accents="ignoreAccents"
+          />
 
           <c-icon
             v-if="item.alias"
@@ -64,6 +69,10 @@ export default {
     search: {
       type: [String, Number],
       default: '',
+    },
+    ignoreAccents: {
+      type: Boolean,
+      default: false,
     },
     items: {
       type: Array,

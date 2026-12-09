@@ -5,6 +5,7 @@
 </template>
 
 <script>
+import { deburr } from 'lodash';
 import { computed } from 'vue';
 
 export default {
@@ -16,6 +17,10 @@ export default {
     text: {
       type: String,
       default: '',
+    },
+    ignoreAccents: {
+      type: Boolean,
+      default: false,
     },
   },
 
@@ -32,7 +37,29 @@ export default {
         };
       }
 
-      const index = text.toLocaleLowerCase().indexOf(mask.toLowerCase());
+      let searchText = text.toLocaleLowerCase();
+      const searchMask = props.ignoreAccents ? deburr(mask).toLowerCase() : mask.toLowerCase();
+      const characterRanges = [];
+
+      if (props.ignoreAccents) {
+        searchText = '';
+
+        /**
+         * Map normalized characters back to the original text, including combining accents and ligatures.
+         * Example: French "cœur" becomes "coeur", so normalized match positions must map back to "œ".
+         */
+        for (const match of text.matchAll(/.\p{M}*/gsu)) {
+          const normalized = deburr(match[0]).toLowerCase();
+
+          searchText += normalized;
+          characterRanges.push(...Array(normalized.length).fill({
+            start: match.index,
+            end: match.index + match[0].length,
+          }));
+        }
+      }
+
+      const index = searchMask ? searchText.indexOf(searchMask) : -1;
 
       if (index < 0) {
         return {
@@ -42,11 +69,12 @@ export default {
         };
       }
 
-      const middleEndIndex = index + mask.length;
+      const middleStartIndex = characterRanges[index]?.start ?? index;
+      const middleEndIndex = characterRanges[index + searchMask.length - 1]?.end ?? index + mask.length;
 
       return {
-        start: text.slice(0, index),
-        middle: text.slice(index, middleEndIndex),
+        start: text.slice(0, middleStartIndex),
+        middle: text.slice(middleStartIndex, middleEndIndex),
         end: text.slice(middleEndIndex),
       };
     });
