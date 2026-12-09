@@ -86,7 +86,7 @@ const getAwxRefreshTokenFields = (form) => {
   }
 
   const fields = {
-    client_id: form.client_id ?? '',
+    client_id: form.client_id?.trim() ?? '',
   };
   const refreshToken = form.auth_refresh_token?.trim();
   const clientSecret = form.client_secret?.trim();

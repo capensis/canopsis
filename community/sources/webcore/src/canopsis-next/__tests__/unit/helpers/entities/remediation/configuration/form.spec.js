@@ -9,6 +9,7 @@ describe('helpers/entities/remediation/configuration/form', () => {
       ...remediationConfigurationToForm({ type: 'awx', client_id: 'client-id' }),
       auth_token: ' \t auth token \n ',
       auth_refresh_token: '\n refresh token \t',
+      client_id: ' \t client id \n ',
       client_secret: '  client secret  ',
     };
 
@@ -16,7 +17,7 @@ describe('helpers/entities/remediation/configuration/form', () => {
       auth_token: 'auth token',
       auth_refresh_token: 'refresh token',
       client_secret: 'client secret',
-      client_id: 'client-id',
+      client_id: 'client id',
     });
     expect(form.auth_token).toBe(' \t auth token \n ');
   });
