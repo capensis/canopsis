@@ -4511,6 +4511,8 @@ definitions:
         type: string
       component:
         type: string
+      description:
+        type: string
       enabled:
         type: boolean
       entity_pattern:

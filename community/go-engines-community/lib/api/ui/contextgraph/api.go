@@ -144,7 +144,7 @@ func (a *api) createImportJob(ctx context.Context, job ImportJob, raw []byte) (s
 
 	job.ID = utils.NewID()
 	filename := filepath.Join(a.dir, fmt.Sprintf(a.filePattern, job.ID))
-	err = os.WriteFile(filename, raw, filePerm)
+	err = os.WriteFile(filename, raw, filePerm) //nolint:gosec
 	if err != nil {
 		return "", err
 	}
