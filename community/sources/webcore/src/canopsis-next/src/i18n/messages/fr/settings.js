@@ -110,7 +110,7 @@ export default {
   isPriorityEnabled: 'Afficher la priorité',
   isHideGrayEnabled: 'Afficher l\'option Cacher les tuiles grises',
   isSecondaryIconEnabled: 'Afficher l\'icône secondaire',
-  clearFilterEnabled: 'Ne pas autoriser l\'effacement des filtres selectionés',
+  clearFilterEnabled: 'Autoriser l\'effacement du filtre sélectionné',
   showRootCauseByStateClick:
     'Afficher le diagramme de cause racine à partir de la colonne Criticité',
   rootCauseSettings: 'Paramètres du diagramme de cause racine',
