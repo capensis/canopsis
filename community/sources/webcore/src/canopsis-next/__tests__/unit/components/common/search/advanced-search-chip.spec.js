@@ -160,8 +160,8 @@ describe('advanced-search-chip', () => {
       expect(wrapper.emitted('update:modelValue')).toEqual([['État']]);
     });
 
-    it('preserves lazy search queries and server suggestions', async () => {
-      const items = [{ text: 'État', value: 'state' }, { text: 'Statut', value: 'status' }];
+    it('uses accent-insensitive highlighting for server suggestions and preserves the query', async () => {
+      const items = [{ text: 'Etat', value: 'state' }, { text: 'Statut', value: 'status' }];
       const fetchItems = vi.fn().mockResolvedValue({
         data: items,
         meta: { total_count: items.length, page_count: 1 },
@@ -177,7 +177,8 @@ describe('advanced-search-chip', () => {
 
       expect(fetchItems).toHaveBeenCalledWith({ params: expect.objectContaining({ search: 'ÉTAT' }) });
       expect(list.props('items')).toEqual(items);
-      expect(list.props('ignoreAccents')).toBe(false);
+      expect(list.props('search')).toBe('ÉTAT');
+      expect(list.props('ignoreAccents')).toBe(true);
     });
 
     it('keeps accent-sensitive Enter selection for lazy search fields', async () => {

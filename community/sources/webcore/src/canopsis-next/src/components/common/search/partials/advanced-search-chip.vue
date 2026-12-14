@@ -97,7 +97,7 @@
       :item-text="itemText"
       :item-value="itemValue"
       :children-key="childrenKey"
-      :ignore-accents="!fetchItems"
+      ignore-accents
       return-object
       @update:value="selectItem"
       @fetch:more="showMore"
