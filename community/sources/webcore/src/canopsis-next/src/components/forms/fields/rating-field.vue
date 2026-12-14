@@ -1,6 +1,6 @@
 <template>
   <v-rating
-    :model-value="3.5"
+    :model-value="modelValue"
     :readonly="readonly"
     :hover="hover"
     class="layout"
