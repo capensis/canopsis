@@ -78,7 +78,7 @@ exports[`service-form Renders \`service-form\` with custom props 1`] = `
         >
           <div
             class="v-tabs-slider-wrapper"
-            style="transition: none;"
+            style="height: 2px; left: 0px; width: 0px;"
           >
             <div
               class="v-tabs-slider primary"
@@ -223,7 +223,7 @@ exports[`service-form Renders \`service-form\` with default props 1`] = `
         >
           <div
             class="v-tabs-slider-wrapper"
-            style="transition: none;"
+            style="height: 2px; left: 0px; width: 0px;"
           >
             <div
               class="v-tabs-slider primary"
@@ -262,7 +262,7 @@ exports[`service-form Renders \`service-form\` with default props 1`] = `
         class="v-window__container"
       >
         <transition-stub
-          name=""
+          name="v-window-x-transition"
         >
           <div
             class="v-window-item v-window-item--active"
@@ -277,7 +277,7 @@ exports[`service-form Renders \`service-form\` with default props 1`] = `
           </div>
         </transition-stub>
         <transition-stub
-          name=""
+          name="v-window-x-transition"
         >
           <div
             class="v-window-item"

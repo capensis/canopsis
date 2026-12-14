@@ -57,6 +57,14 @@ describe('service-form', () => {
 
   const defaultServiceForm = serviceToForm();
 
+  // Vuetify initializes tabs with both timers and requestAnimationFrame.
+  beforeEach(() => jest.useFakeTimers());
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
   test('Name changed after trigger name field', () => {
     const wrapper = factory({
       propsData: {
@@ -248,6 +256,7 @@ describe('service-form', () => {
     const wrapper = snapshotFactory();
 
     await flushPromises();
+    await jest.runAllTimersAsync();
 
     expect(wrapper).toMatchSnapshot();
   });
@@ -274,6 +283,7 @@ describe('service-form', () => {
     });
 
     await flushPromises();
+    await jest.runAllTimersAsync();
 
     expect(wrapper).toMatchSnapshot();
   });

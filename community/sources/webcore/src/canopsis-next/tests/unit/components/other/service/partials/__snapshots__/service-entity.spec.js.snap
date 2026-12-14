@@ -186,7 +186,7 @@ exports[`service-entity Renders \`service-entity\` with default props 1`] = `
                       >
                         <div
                           class="v-tabs-slider-wrapper"
-                          style="transition: none;"
+                          style="height: 2px; left: 0px; width: 0px;"
                         >
                           <div
                             class="v-tabs-slider primary"
@@ -226,7 +226,7 @@ exports[`service-entity Renders \`service-entity\` with default props 1`] = `
                       class="v-window__container"
                     >
                       <transition-stub
-                        name=""
+                        name="v-window-x-transition"
                       >
                         <div
                           class="v-window-item v-window-item--active"
@@ -239,7 +239,7 @@ exports[`service-entity Renders \`service-entity\` with default props 1`] = `
                         </div>
                       </transition-stub>
                       <transition-stub
-                        name=""
+                        name="v-window-x-transition"
                       >
                         <!---->
                       </transition-stub>
@@ -329,7 +329,7 @@ exports[`service-entity Renders \`service-entity\` with default props and declar
                       >
                         <div
                           class="v-tabs-slider-wrapper"
-                          style="transition: none;"
+                          style="height: 2px; left: 0px; width: 0px;"
                         >
                           <div
                             class="v-tabs-slider primary"
@@ -369,7 +369,7 @@ exports[`service-entity Renders \`service-entity\` with default props and declar
                       class="v-window__container"
                     >
                       <transition-stub
-                        name=""
+                        name="v-window-x-transition"
                       >
                         <div
                           class="v-window-item v-window-item--active"
@@ -382,7 +382,7 @@ exports[`service-entity Renders \`service-entity\` with default props and declar
                         </div>
                       </transition-stub>
                       <transition-stub
-                        name=""
+                        name="v-window-x-transition"
                       >
                         <!---->
                       </transition-stub>
@@ -418,7 +418,6 @@ exports[`service-entity Renders \`service-entity\` with pbehaviors tab 1`] = `
         <service-entity-header-stub
           entity="[object Object]"
           entitynamefield="name"
-          selectable="true"
         />
         <transition-stub
           name="fade-transition"
@@ -473,15 +472,15 @@ exports[`service-entity Renders \`service-entity\` with pbehaviors tab 1`] = `
                       >
                         <div
                           class="v-tabs-slider-wrapper"
-                          style="transition: none;"
+                          style="height: 2px; left: 0px; width: 0px;"
                         >
                           <div
                             class="v-tabs-slider primary"
                           />
                         </div>
                         <div
-                          aria-selected="true"
-                          class="v-tab v-tab--active"
+                          aria-selected="false"
+                          class="v-tab"
                           role="tab"
                           tabindex="0"
                         >
@@ -495,7 +494,14 @@ exports[`service-entity Renders \`service-entity\` with pbehaviors tab 1`] = `
                         >
                           Tree of dependencies
                         </div>
-                        <!---->
+                        <div
+                          aria-selected="true"
+                          class="v-tab v-tab--active"
+                          role="tab"
+                          tabindex="0"
+                        >
+                          Pbehaviors
+                        </div>
                       </div>
                     </div>
                     <div
@@ -513,22 +519,38 @@ exports[`service-entity Renders \`service-entity\` with pbehaviors tab 1`] = `
                       class="v-window__container"
                     >
                       <transition-stub
-                        name=""
+                        name="v-window-x-reverse-transition"
                       >
                         <div
-                          class="v-window-item v-window-item--active"
+                          class="v-window-item"
+                          style="display: none;"
                         >
                           <service-entity-info-tab-stub
-                            actions="[object Object]"
+                            actions=""
                             entity="[object Object]"
                             template=""
                           />
                         </div>
                       </transition-stub>
                       <transition-stub
-                        name=""
+                        name="v-window-x-reverse-transition"
                       >
                         <!---->
+                      </transition-stub>
+                      <transition-stub
+                        name="v-window-x-reverse-transition"
+                      >
+                        <div
+                          class="v-window-item v-window-item--active"
+                        >
+                          <pbehaviors-simple-list-stub
+                            dense="true"
+                            entity="[object Object]"
+                            removable="true"
+                            updatable="true"
+                            withactivestatus="true"
+                          />
+                        </div>
                       </transition-stub>
                     </div>
                   </div>
@@ -616,23 +638,23 @@ exports[`service-entity Renders \`service-entity\` with tree of deps tab 1`] = `
                       >
                         <div
                           class="v-tabs-slider-wrapper"
-                          style="transition: none;"
+                          style="height: 2px; left: 0px; width: 0px;"
                         >
                           <div
                             class="v-tabs-slider primary"
                           />
                         </div>
                         <div
-                          aria-selected="true"
-                          class="v-tab v-tab--active"
+                          aria-selected="false"
+                          class="v-tab"
                           role="tab"
                           tabindex="0"
                         >
                           Info
                         </div>
                         <div
-                          aria-selected="false"
-                          class="v-tab"
+                          aria-selected="true"
+                          class="v-tab v-tab--active"
                           role="tab"
                           tabindex="0"
                         >
@@ -656,10 +678,11 @@ exports[`service-entity Renders \`service-entity\` with tree of deps tab 1`] = `
                       class="v-window__container"
                     >
                       <transition-stub
-                        name=""
+                        name="v-window-x-transition"
                       >
                         <div
-                          class="v-window-item v-window-item--active"
+                          class="v-window-item"
+                          style="display: none;"
                         >
                           <service-entity-info-tab-stub
                             actions=""
@@ -669,9 +692,17 @@ exports[`service-entity Renders \`service-entity\` with tree of deps tab 1`] = `
                         </div>
                       </transition-stub>
                       <transition-stub
-                        name=""
+                        name="v-window-x-transition"
                       >
-                        <!---->
+                        <div
+                          class="v-window-item v-window-item--active"
+                        >
+                          <service-entity-tree-of-dependencies-tab-stub
+                            class="pa-2"
+                            entity="[object Object]"
+                            type="2"
+                          />
+                        </div>
                       </transition-stub>
                     </div>
                   </div>

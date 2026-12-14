@@ -76,6 +76,17 @@ describe('service-entity', () => {
     },
   });
 
+  // Vuetify initializes tabs with both timers and requestAnimationFrame.
+  beforeEach(() => {
+    jest.useFakeTimers();
+    currentUserPermissionsById.mockReturnValue({});
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
   test('Selected update emitted after trigger entity header', async () => {
     const wrapper = factory();
 
@@ -127,12 +138,13 @@ describe('service-entity', () => {
     const wrapper = snapshotFactory();
 
     await wrapper.openAllExpansionPanels();
+    await jest.runAllTimersAsync();
 
     expect(wrapper).toMatchSnapshot();
   });
 
   test('Renders `service-entity` with default props and declare ticket permission', async () => {
-    currentUserPermissionsById.mockReturnValueOnce(({
+    currentUserPermissionsById.mockReturnValue(({
       [USER_PERMISSIONS.business.serviceWeather.actions.entityDeclareTicket]: {
         actions: [],
       },
@@ -140,6 +152,7 @@ describe('service-entity', () => {
     const wrapper = snapshotFactory();
 
     await wrapper.openAllExpansionPanels();
+    await jest.runAllTimersAsync();
 
     expect(wrapper).toMatchSnapshot();
   });
@@ -163,6 +176,7 @@ describe('service-entity', () => {
     });
 
     await wrapper.openAllExpansionPanels();
+    await jest.runAllTimersAsync();
 
     expect(wrapper).toMatchSnapshot();
   });
@@ -173,12 +187,14 @@ describe('service-entity', () => {
     await wrapper.openAllExpansionPanels();
 
     await selectTabItemByIndex(wrapper, 1).trigger('click');
+    await jest.runAllTimersAsync();
 
+    expect(wrapper.find('.v-window-item--active service-entity-tree-of-dependencies-tab-stub').exists()).toBe(true);
     expect(wrapper).toMatchSnapshot();
   });
 
   test('Renders `service-entity` with pbehaviors tab', async () => {
-    currentUserPermissionsById.mockReturnValueOnce(({
+    currentUserPermissionsById.mockReturnValue(({
       [USER_PERMISSIONS.business.serviceWeather.actions.entityManagePbehaviors]: {
         actions: [],
       },
@@ -190,8 +206,10 @@ describe('service-entity', () => {
 
     await wrapper.openAllExpansionPanels();
 
-    await selectTabItemByIndex(wrapper, 1).trigger('click');
+    await selectTabItemByIndex(wrapper, 2).trigger('click');
+    await jest.runAllTimersAsync();
 
+    expect(wrapper.find('.v-window-item--active pbehaviors-simple-list-stub').exists()).toBe(true);
     expect(wrapper).toMatchSnapshot();
   });
 
@@ -199,6 +217,7 @@ describe('service-entity', () => {
     const wrapper = snapshotFactory();
 
     await wrapper.setData({ opened: [true] });
+    await jest.runAllTimersAsync();
 
     expect(wrapper).toMatchSnapshot();
   });
