@@ -10,6 +10,7 @@
     item-text="name"
     item-value="_id"
     return-object
+    autocomplete
     @update:value="changeSelectedItems"
     @fetch="fetchItems"
     @fetch:more="fetchMoreItems"
