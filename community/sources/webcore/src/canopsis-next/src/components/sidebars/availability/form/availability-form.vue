@@ -43,6 +43,7 @@
         v-model="localForm.parameters.mainFilter"
         :filters="localForm.filters"
         :widget-id="widgetId"
+        :widget-type="$constants.WIDGET_TYPES.availability"
         addable
         editable
         with-entity

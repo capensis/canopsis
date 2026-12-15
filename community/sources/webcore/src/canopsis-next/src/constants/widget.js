@@ -5,6 +5,7 @@ import { featuresService } from '@/services/features';
 import { ALARM_METRIC_PARAMETERS } from './alarm';
 import { QUICK_RANGES } from './common';
 import { SAMPLINGS } from './date';
+import { ENTITY_PATTERN_FIELDS } from './entity';
 import { FEATURES_SERVICE_KEYS } from './features';
 import { AGGREGATE_FUNCTIONS, KPI_PIE_CHART_SHOW_MODS } from './kpi';
 import { CANOPSIS_EDITION } from './permission';
@@ -31,6 +32,15 @@ export const WIDGET_TYPES = {
   externalDataTable: 'ExternalDataTable',
 
   ...featuresWidgetTypes,
+};
+
+export const EXCLUDED_ENTITY_PATTERN_FIELDS_BY_WIDGET_TYPE = {
+  [WIDGET_TYPES.availability]: [
+    ENTITY_PATTERN_FIELDS.pause,
+    ENTITY_PATTERN_FIELDS.pauseAuthor,
+    ENTITY_PATTERN_FIELDS.pauseInitiator,
+    ENTITY_PATTERN_FIELDS.lastEventDate,
+  ],
 };
 
 export const WIDGET_COLORS_MODES = {
