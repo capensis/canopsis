@@ -63,7 +63,7 @@ export default {
   preview: {
     title: 'Preview',
     widgetTitle: 'Widget title',
-    header: 'Header',
+    header: 'Table header',
     tableRow: 'Table row',
     secondTableRow: 'Second table row',
     hoveredRow: 'Hovered row',
@@ -75,7 +75,7 @@ export default {
 
     rowColor: 'Table row',
 
-    shiftRowEnable: 'Shift table background colors',
+    shiftRowEnable: 'Second table row',
     shiftRowEnableHelpText: 'Switcher to enable/disable color shifts for table rows',
 
     shiftRowColor: 'Second table row',
