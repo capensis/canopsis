@@ -50,7 +50,7 @@
 <script>
 import { computed, ref } from 'vue';
 
-import { maskSensitiveHttpHeaders, parseRawHttp } from '@/helpers/request';
+import { maskSensitiveHttpData, parseRawHttp } from '@/helpers/request';
 
 import { useI18n } from '@/hooks/i18n';
 import { usePopups } from '@/hooks/popups';
@@ -85,12 +85,12 @@ export default {
     const openedItems = ref([props.titlePrefix]);
     const parsedRaw = computed(() => {
       try {
-        return maskSensitiveHttpHeaders(parseRawHttp(props.raw));
+        return maskSensitiveHttpData(parseRawHttp(props.raw));
       } catch (error) {
         console.error(error);
 
         return {
-          startLine: props.raw,
+          startLine: props.raw.split(/\r?\n|\\r\\n/)[0],
           headers: null,
           body: '',
         };

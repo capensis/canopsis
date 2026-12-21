@@ -1,223 +1,140 @@
-import { findKey, isString, mapValues } from 'lodash';
+import { Buffer } from 'buffer/index.js';
+
+import { deepRedact } from '@hackylabs/deep-redact';
+import { HTTPParser } from 'http-parser-js';
+import { chunk, findKey, groupBy, isEqual } from 'lodash';
 
 export const SENSITIVE_HTTP_VALUE_MASK = '********';
 
-const SENSITIVE_HTTP_KEY_PARTS = [
-  'apikey',
-  'authorization',
-  'credential',
-  'cookie',
-  'password',
-  'passwd',
-  'privatekey',
-  'pwd',
-  'secret',
-  'signature',
-  'token',
-];
+const redact = deepRedact({
+  keys: [/api[\W_]*key|authorization|credential|cookie|password|passwd|private[\W_]*key|pwd|secret|signature|token/i],
+  censor: SENSITIVE_HTTP_VALUE_MASK,
+  types: ['string', 'number', 'boolean', 'object'],
+  onBudgetExceeded: 'truncate',
+});
 
 /**
- * Checks whether an HTTP field name is commonly used for secret data.
- * Separators and casing are ignored so that names such as api_key,
- * client-secret, and accessToken are all handled consistently.
+ * Reads an HTTP message using the library's standalone parser API.
  *
- * @param {string} key
- * @returns {boolean}
+ * @param {string} raw
+ * @param {'REQUEST'|'RESPONSE'} type
+ * @param {boolean} [headersOnly=false]
+ * @returns {{ headers: string[], body: string }}
  */
-const isSensitiveHttpKey = (key) => {
-  const normalizedKey = String(key).toLowerCase().replace(/[^a-z0-9]/g, '');
+const parseHttpMessage = (raw, type, headersOnly = false) => {
+  const parser = new HTTPParser(type);
+  const bodyChunks = [];
+  let headers = [];
 
-  return SENSITIVE_HTTP_KEY_PARTS.some(part => normalizedKey.includes(part));
-};
+  parser[HTTPParser.kOnHeadersComplete] = (info) => {
+    headers = info.headers;
 
-/**
- * Returns an HTTP header value using a case-insensitive name comparison.
- *
- * @param {Object} headers
- * @param {string} name
- * @returns {string|string[]|undefined}
- */
-const getHttpHeader = (headers, name) => {
-  const normalizedName = name.toLowerCase();
-  const headerKey = findKey(headers, (value, key) => key.toLowerCase() === normalizedName);
-
-  return headerKey ? headers[headerKey] : undefined;
-};
-
-/**
- * Masks sensitive headers in a parsed HTTP request or response.
- *
- * @param {Object} data - Result returned by parseRawHttp
- * @returns {Object} Redacted copy of the parsed data
- */
-export const maskSensitiveHttpHeaders = (data) => {
-  const headers = data.headers && mapValues(
-    data.headers,
-    (value, key) => (isSensitiveHttpKey(key) ? SENSITIVE_HTTP_VALUE_MASK : value),
-  );
-
-  return {
-    ...data,
-    headers,
+    return headersOnly ? 2 : undefined;
   };
-};
+  parser[HTTPParser.kOnBody] = (buffer, offset, length) => {
+    bodyChunks.push(buffer.subarray(offset, offset + length));
+  };
 
-/**
- * Decodes HTTP chunked transfer-encoding body.
- *
- * @param {string} body - Chunked-encoded body string
- * @returns {string} Decoded body content
- * @throws {Error} When chunk size line is not found or chunk size is invalid
- */
-export const decodeChunkedBody = (body) => {
-  let cursor = 0;
-  let decoded = '';
+  const parseResult = parser.execute(Buffer.from(raw));
 
-  while (cursor < body.length) {
-    const lineEnd = body.indexOf('\r\n', cursor);
-
-    if (lineEnd === -1) {
-      throw new Error('Invalid chunked body: chunk size line not found');
-    }
-
-    const chunkSizeHex = body.slice(cursor, lineEnd).trim();
-    const chunkSize = parseInt(chunkSizeHex, 16);
-
-    if (Number.isNaN(chunkSize)) {
-      throw new Error(`Invalid chunk size: ${chunkSizeHex}`);
-    }
-
-    cursor = lineEnd + 2;
-
-    if (chunkSize === 0) {
-      break;
-    }
-
-    decoded += body.slice(cursor, cursor + chunkSize);
-    cursor += chunkSize + 2;
+  if (parseResult instanceof Error) {
+    throw parseResult;
   }
 
-  return decoded;
+  const finishError = parser.finish();
+
+  if (finishError) {
+    throw finishError;
+  }
+
+  return { headers, body: Buffer.concat(bodyChunks).toString() };
 };
 
 /**
- * Parses raw HTTP request or response string into a structured object.
+ * Parses an HTTP dump for display, including dumps without Content-Length.
+ * Chunk framing is decoded by http-parser-js; repeated headers are preserved.
  *
- * @param {string} raw - Raw HTTP data string (supports escaped \\r\\n)
- * @returns {Object} Parsed result with startLine, headers, body, and type-specific fields
- * @returns {string} return.startLine - First line (request line or status line)
- * @returns {Object} return.headers - Headers object (values may be string or string[])
- * @returns {string} return.body - Decoded body content
- * @returns {'request'|'response'|'unknown'} return.type - Detected HTTP message type
- * @throws {TypeError} When raw is not a string
- * @throws {Error} When header/body separator is not found
+ * @param {string} raw - Raw HTTP data (also supports escaped \\r\\n)
+ * @returns {{ startLine: string, headers: Object, body: string }}
  */
 export const parseRawHttp = (raw) => {
-  if (!isString(raw)) {
-    throw new TypeError('Raw HTTP data must be a string');
-  }
-
-  const prepared = raw.includes('\\r\\n') ? raw.replace(/\\r\\n/g, '\r\n') : raw;
-  const separator = '\r\n\r\n';
-  const separatorIndex = prepared.indexOf(separator);
+  const prepared = raw.replace(/\\r\\n/g, '\r\n');
+  const separatorIndex = prepared.indexOf('\r\n\r\n');
 
   if (separatorIndex === -1) {
     throw new Error('Cannot find header/body separator');
   }
 
   const head = prepared.slice(0, separatorIndex);
-  let body = prepared.slice(separatorIndex + separator.length);
-  const [startLine, ...headerLines] = head.split('\r\n');
-  const headers = {};
+  const type = head.startsWith('HTTP/') ? HTTPParser.RESPONSE : HTTPParser.REQUEST;
+  const parsed = parseHttpMessage(`${head}\r\n\r\n`, type, true);
+  const headerGroups = groupBy(chunk(parsed.headers, 2), ([name]) => name.toLowerCase());
+  const headers = Object.fromEntries(Object.values(headerGroups).map(entries => [
+    entries[0][0],
+    entries.length === 1 ? entries[0][1] : entries.map(([, value]) => value),
+  ]));
+  let body = prepared.slice(separatorIndex + 4);
 
-  headerLines.forEach((line) => {
-    const index = line.indexOf(':');
-
-    if (index === -1) {
-      return;
-    }
-
-    const name = line.slice(0, index).trim();
-    const value = line.slice(index + 1).trim();
-
-    if (headers[name] === undefined) {
-      headers[name] = value;
-    } else if (Array.isArray(headers[name])) {
-      headers[name].push(value);
-    } else {
-      headers[name] = [headers[name], value];
-    }
-  });
-
-  const transferEncoding = getHttpHeader(headers, 'transfer-encoding');
-  const transferEncodings = Array.isArray(transferEncoding)
-    ? transferEncoding
-    : [transferEncoding];
-
-  if (transferEncodings.some(value => isString(value) && value.toLowerCase().includes('chunked'))) {
-    body = decodeChunkedBody(body);
+  if (headerGroups['transfer-encoding']?.some(([, value]) => /\bchunked\b/i.test(value))) {
+    body = parseHttpMessage(
+      `HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n${body}`,
+      HTTPParser.RESPONSE,
+    ).body;
   }
 
-  const result = {
-    startLine,
-    headers,
-    body,
-  };
-  const requestMatch = startLine.match(/^([A-Z]+)\s+(\S+)\s+(HTTP\/\d+(?:\.\d+)?)$/);
-
-  if (requestMatch) {
-    const [, method, target, httpVersion] = requestMatch;
-    let protocol = null;
-    let host = null;
-    let path = '';
-    let queryString = '';
-    let query = {};
-
-    try {
-      const hostValues = getHttpHeader(headers, 'host');
-      const hostHeader = Array.isArray(hostValues) ? hostValues[0] : hostValues;
-      const base = hostHeader ? `http://${hostHeader}` : 'http://dummy-base';
-      const url = new URL(target, base);
-
-      protocol = url.protocol;
-      host = url.host;
-      path = url.pathname;
-      queryString = url.search ? url.search.slice(1) : '';
-      query = Object.fromEntries(url.searchParams.entries());
-    } catch {
-      path = target;
-    }
-
-    return {
-      ...result,
-      type: 'request',
-      method,
-      httpVersion,
-      target,
-      protocol,
-      host,
-      path,
-      queryString,
-      query,
-    };
-  }
-
-  const responseMatch = startLine.match(/^(HTTP\/\d+(?:\.\d+)?)\s+(\d{3})\s*(.*)$/);
-
-  if (responseMatch) {
-    const [, httpVersion, statusCode, statusText] = responseMatch;
-
-    return {
-      ...result,
-      type: 'response',
-      httpVersion,
-      statusCode: Number(statusCode),
-      statusText,
-    };
-  }
-
-  return {
-    ...result,
-    type: 'unknown',
-  };
+  return { startLine: head.split('\r\n')[0], headers, body };
 };
+
+/**
+ * Returns a copy with sensitive HTTP headers masked for display.
+ *
+ * @param {Object} data
+ * @returns {Object}
+ */
+export const maskSensitiveHttpHeaders = data => ({ ...data, headers: redact(data.headers) });
+
+/**
+ * Masks JSON and URL-encoded body fields using the same redaction policy as headers.
+ *
+ * @param {Object} data
+ * @returns {string}
+ */
+const maskSensitiveHttpBody = ({ body, headers }) => {
+  if (!body) {
+    return body;
+  }
+
+  let json;
+
+  try {
+    json = JSON.parse(body);
+  } catch {
+    const contentTypeKey = findKey(headers, (value, key) => key.toLowerCase() === 'content-type');
+
+    if (!String(headers?.[contentTypeKey]).toLowerCase().includes('application/x-www-form-urlencoded')) {
+      return body;
+    }
+
+    const fields = Array.from(new URLSearchParams(body), ([key, value]) => [
+      key,
+      redact({ [key]: value })[key],
+    ]);
+
+    return new URLSearchParams(fields).toString();
+  }
+
+  const masked = redact(json);
+
+  return isEqual(json, masked) ? body : JSON.stringify(masked);
+};
+
+/**
+ * Returns HTTP data with sensitive headers and body fields masked for display and copying.
+ *
+ * @param {Object} data - Result returned by parseRawHttp
+ * @returns {Object}
+ */
+export const maskSensitiveHttpData = data => ({
+  ...maskSensitiveHttpHeaders(data),
+  body: maskSensitiveHttpBody(data),
+});

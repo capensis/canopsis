@@ -107,6 +107,7 @@ export default {
       {
         text: t('remediation.configuration.clientId'),
         value: 'client_id',
+        sortable: false,
       },
       {
         text: t('common.actionsLabel'),

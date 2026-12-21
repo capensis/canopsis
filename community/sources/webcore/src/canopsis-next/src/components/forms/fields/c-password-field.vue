@@ -25,6 +25,7 @@
 
       <v-btn
         icon="delete"
+        color="error"
         size="small"
         variant="text"
         @click="toggleShownField"

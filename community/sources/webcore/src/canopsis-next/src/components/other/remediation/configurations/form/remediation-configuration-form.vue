@@ -34,8 +34,9 @@
           <c-password-field
             v-model="authToken"
             :label="t('modals.createRemediationConfiguration.fields.token')"
+            :placeholder="t('modals.createRemediationConfiguration.fields.token')"
             :required="isNew"
-            :masked="!isNew"
+            :replaceable="!isNew"
             name="token"
             autocomplete="new-password"
             visibility
@@ -70,8 +71,9 @@
                 <c-password-field
                   v-model="authRefreshToken"
                   :label="t('modals.createRemediationConfiguration.fields.refreshToken')"
+                  :placeholder="t('modals.createRemediationConfiguration.fields.refreshToken')"
                   :required="areAwxAuthFieldsRequired"
-                  :masked="hasExistingClientId"
+                  :replaceable="hasExistingRefreshCredentials"
                   name="refresh_token"
                   autocomplete="new-password"
                   visibility
@@ -91,8 +93,9 @@
                 <c-password-field
                   v-model="clientSecret"
                   :label="t('modals.createRemediationConfiguration.fields.clientSecret')"
+                  :placeholder="t('modals.createRemediationConfiguration.fields.clientSecret')"
                   :required="areAwxAuthFieldsRequired"
-                  :masked="hasExistingClientId"
+                  :replaceable="hasExistingRefreshCredentials"
                   name="client_secret"
                   autocomplete="new-password"
                   visibility
@@ -135,7 +138,7 @@ export default {
     },
   },
 
-  setup() {
+  setup(props) {
     const { t } = useI18n();
     const { remediationJobConfigTypes } = useInfo();
     const {
@@ -167,10 +170,9 @@ export default {
     );
     const isShownUserNameField = computed(() => isJobTypeIncludesUserName(typeObject.value));
     const isShownAwxFields = computed(() => isAwxConfigurationType(type.value));
-    const hasExistingClientId = Boolean(clientId.value);
-    const wasRefreshTokenEnabled = enableRefreshToken.value;
+    const hasExistingRefreshCredentials = !props.isNew && Boolean(clientId.value);
     const areAwxAuthFieldsRequired = computed(() =>
-      enableRefreshToken.value && !wasRefreshTokenEnabled,
+      enableRefreshToken.value && !hasExistingRefreshCredentials,
     );
 
     const updateType = (nextType) => {
@@ -195,7 +197,7 @@ export default {
       skipVerify,
       isShownUserNameField,
       isShownAwxFields,
-      hasExistingClientId,
+      hasExistingRefreshCredentials,
       areAwxAuthFieldsRequired,
       updateType,
     };
