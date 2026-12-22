@@ -108,7 +108,7 @@ export default {
   isPriorityEnabled: 'Show priority',
   isHideGrayEnabled: 'Show hide gray',
   isSecondaryIconEnabled: 'Show secondary icon',
-  clearFilterEnabled: 'Clear of selected filter allowed',
+  clearFilterEnabled: 'Allow clearing the selected filter',
   showRootCauseByStateClick: 'Show root cause diagram called from Severity column',
   rootCauseSettings: 'Root cause diagram settings',
   entitiesColorIndicator: 'Entities color indicator',
