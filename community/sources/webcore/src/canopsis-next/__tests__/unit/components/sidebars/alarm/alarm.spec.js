@@ -107,7 +107,7 @@ const selectFieldMoreInfo = wrapper =>
   wrapper.findAll('input.field-text-editor-with-template').at(1);
 const selectFieldGridRangeSize = wrapper => wrapper.find('input.field-grid-range-size');
 const selectFieldClearFilterDisabled = wrapper =>
-  selectSwitcherFieldByTitle(wrapper, 'Clear of selected filter allowed');
+  selectSwitcherFieldByTitle(wrapper, 'Allow clearing the selected filter');
 const selectFieldHtmlEnabledSwitcher = wrapper =>
   selectSwitcherFieldByTitle(wrapper, 'HTML enabled on timeline');
 const selectFieldOpenExpandPanelByDoubleClickSwitcher = wrapper =>
