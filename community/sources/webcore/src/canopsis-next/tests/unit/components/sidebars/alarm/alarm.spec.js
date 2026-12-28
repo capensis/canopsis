@@ -122,7 +122,7 @@ const selectFieldMoreInfo = wrapper => wrapper.findAll('input.field-text-editor-
 const selectFieldGridRangeSize = wrapper => wrapper.find('input.field-grid-range-size');
 const selectFieldClearFilterDisabled = wrapper => selectSwitcherFieldByTitle(
   wrapper,
-  'Clear of selected filter allowed',
+  'Allow clearing the selected filter',
 );
 const selectFieldHtmlEnabledSwitcher = wrapper => selectSwitcherFieldByTitle(wrapper, 'HTML enabled on timeline');
 const selectFieldAckNoteRequired = wrapper => selectSwitcherFieldByTitle(wrapper, 'Ack - note field required');
@@ -882,11 +882,11 @@ describe('alarm', () => {
       },
     });
 
-    const fieldHtmlEnabledSwitcher = selectFieldClearFilterDisabled(wrapper);
+    const fieldClearFilterDisabled = selectFieldClearFilterDisabled(wrapper);
 
     const clearFilterEnabled = Faker.datatype.boolean();
 
-    fieldHtmlEnabledSwitcher.triggerCustomEvent('input', clearFilterEnabled);
+    fieldClearFilterDisabled.triggerCustomEvent('input', clearFilterEnabled);
 
     await submitWithExpects(wrapper, {
       fetchActiveView,
