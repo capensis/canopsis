@@ -10,6 +10,28 @@ import (
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
+type entitySQLFieldType uint8
+
+const (
+	entitySQLFieldTypeString entitySQLFieldType = iota
+	entitySQLFieldTypeInt
+)
+
+type entitySQLField struct {
+	column string
+	kind   entitySQLFieldType
+}
+
+var entitySQLFields = map[string]entitySQLField{
+	"_id":          {column: "custom_id", kind: entitySQLFieldTypeString},
+	"name":         {column: "name", kind: entitySQLFieldTypeString},
+	"category":     {column: "category", kind: entitySQLFieldTypeString},
+	"type":         {column: "type", kind: entitySQLFieldTypeString},
+	"connector":    {column: "connector", kind: entitySQLFieldTypeString},
+	"component":    {column: "component", kind: entitySQLFieldTypeString},
+	"impact_level": {column: "impact_level", kind: entitySQLFieldTypeInt},
+}
+
 func EntityPatternToMongoQuery(p pattern.Entity, prefix string) (bson.M, error) {
 	groupQueries, err := getEntityPatternGroupMongoQueries(p, prefix)
 	if err != nil || len(groupQueries) == 0 {
@@ -35,11 +57,8 @@ func EntityPatternToSql(p pattern.Entity, prefix string) (string, error) {
 		prefix += "."
 	}
 
-	emptyEntity := &types.Entity{}
 	groupQueries := make([]string, len(p))
 	var err error
-
-	fieldMap := map[string]string{"_id": "custom_id"}
 
 	for i, group := range p {
 		condQueries := make([]string, len(group))
@@ -93,17 +112,18 @@ func EntityPatternToSql(p pattern.Entity, prefix string) (string, error) {
 				continue
 			}
 
-			sqlField := cond.Field
-			if v, ok := fieldMap[sqlField]; ok {
-				sqlField = v
+			field, ok := entitySQLFields[cond.Field]
+			if !ok {
+				return "", pattern.ErrUnsupportedField
 			}
-			sqlField = prefix + sqlField
-			if _, ok := emptyEntity.GetStringField(cond.Field); ok {
+			sqlField := prefix + field.column
+			switch field.kind {
+			case entitySQLFieldTypeString:
 				condQueries[j], err = cond.Condition.StringToSql(sqlField)
-			} else if _, ok := emptyEntity.GetIntField(cond.Field); ok {
+			case entitySQLFieldTypeInt:
 				condQueries[j], err = cond.Condition.IntToSql(sqlField)
-			} else {
-				err = pattern.ErrUnsupportedField
+			default:
+				return "", fmt.Errorf("invalid SQL field type for %q", cond.Field)
 			}
 			if err != nil {
 				return "", err
